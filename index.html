@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AEC Cooling | تقييم المخاطر وتصاريح العمل</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0f4c81">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-dark: #0a365c;
+            --safe: #15803d;
+            --safe-bg: #f0fdf4;
+            --hazard: #b91c1c;
+            --hazard-bg: #fef2f2;
+            --warning: #b45309;
+            --warning-bg: #fffbeb;
+            --bg: #eef2f6;
+            --card-bg: #ffffff;
+            --card-border: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 24px);
+        }
+
+        /* شريط العنوان العلوي */
+        .app-header {
+            background: #0f2942;
+            padding: 14px 18px;
+            border-bottom: 3px solid #0284c7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 4px;
+        }
+
+        .app-header h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .app-header .brand-sub {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            letter-spacing: 0.3px;
+        }
+
+        .app-header .tag {
+            background: #0369a1;
+            color: #ffffff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        /* شاشات التطبيق */
+        .screen {
+            display: none;
+            padding: 18px;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* الشاشة 1: البداية والإعداد */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .modules-section {
+            margin-top: 10px;
+            margin-bottom: 18px;
+        }
+
+        .modules-section h3 {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .preset-pills {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: thin;
+        }
+
+        .preset-pill {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-weight: 600;
+        }
+
+        .preset-pill:hover, .preset-pill:active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .module-check-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .module-check-card:hover {
+            border-color: var(--primary);
+        }
+
+        .module-check-card.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .module-check-card input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .module-check-card .info {
+            flex: 1;
+        }
+
+        .module-check-card .info .m-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .module-check-card .info .m-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            margin-top: auto;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        /* الشاشة 2: بطاقات الأسئلة (Step Wizard) */
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-bar {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .step-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .step-meta .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-category {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* أزرار الإجابة */
+        .answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-ans {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .btn-ans.safe {
+            background: #f0fdf4;
+            color: #166534;
+            border-color: #16a34a;
+        }
+
+        .btn-ans.hazard {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #dc2626;
+        }
+
+        .btn-ans.na {
+            background: #f8fafc;
+            color: #475569;
+            border-color: #cbd5e1;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+        }
+
+        /* صندوق الإجراء التصحيحي */
+        .hazard-action-box {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .hazard-action-box.open {
+            display: block;
+        }
+
+        .hazard-action-box label {
+            display: block;
+            font-size: 0.8rem;
+            color: #991b1b;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .priority-pills {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+
+        .pill-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .pill-btn.active.urgent {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .pill-btn.active.day24 {
+            background: #d97706;
+            color: #ffffff;
+            border-color: #d97706;
+        }
+
+        .btn-next-hazard {
+            background: #b91c1c;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* زر إضافة بند فحص مخصص */
+        .btn-add-custom {
+            background: #ffffff;
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wizard-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .btn-back {
+            background: #ffffff;
+            color: var(--text-muted);
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* الشاشة 3: النتائج والاعتماد */
+        .score-card {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 18px;
+            text-align: center;
+            border: 2px solid #16a34a;
+            margin-bottom: 16px;
+        }
+
+        .score-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .score-status {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stats-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 10px;
+        }
+
+        .mini-stat .num {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .mini-stat .lbl {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .action-list-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .actions-scroll-box {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 220px;
+            margin-bottom: 16px;
+        }
+
+        .action-item-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-right: 4px solid #dc2626;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .action-item-card .act-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .action-item-card .act-text {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .action-item-card .hazard-text {
+            font-size: 0.75rem;
+            color: #b91c1c;
+            margin-top: 2px;
+        }
+
+        .btn-export-pdf {
+            background: #15803d;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-reset {
+            background: #ffffff;
+            color: var(--text-muted);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* نافذة منبثقة لإضافة بند فحص مخصص */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .modal-header h3 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .btn-close-x {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .custom-status-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .c-status-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1.5px solid #cbd5e1;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            background: #f8fafc;
+            color: var(--text-muted);
+            transition: all 0.15s;
+        }
+
+        .c-status-btn.active.safe {
+            background: #f0fdf4;
+            color: #166534;
+            border-color: #16a34a;
+        }
+
+        .c-status-btn.active.hazard {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #dc2626;
+        }
+
+        /* طباعة التقارير الميدانية والتوقيعات */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+
+            .app-container {
+                max-width: 100% !important;
+                width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+
+            .app-header {
+                background: #0f2942 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            #screen-setup,
+            #screen-wizard,
+            #custom-modal,
+            #permits-modal,
+            #enterprise-permits-modal,
+            .wizard-nav,
+            #btn-print-report,
+            #btn-download-pdf,
+            #btn-restart,
+            button[onclick^="clearSignature"],
+            button {
+                display: none !important;
+            }
+
+            #screen-result {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+
+            .actions-scroll-box {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            canvas {
+                display: none !important;
+            }
+
+            .sig-print-img {
+                display: block !important;
+                max-width: 180px !important;
+                max-height: 70px !important;
+                object-fit: contain;
+            }
+
+            #all-inspected-container {
+                overflow: visible !important;
+                border: 1px solid #000000 !important;
+            }
+
+            #all-inspected-container table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+
+            #all-inspected-container th,
+            #all-inspected-container td {
+                border: 1px solid #cbd5e1 !important;
+                color: #000000 !important;
+            }
+
+            .score-card,
+            .action-item-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- شريط الرأس -->
+    <header class="app-header">
+        <div>
+            <h1>
+                <span>AEC Cooling</span>
+            </h1>
+            <div class="brand-sub">Risk Assessment &amp; PTW</div>
+        </div>
+    </header>
+
+    <!-- الشاشة 1: البداية والإعداد -->
+    <div id="screen-setup" class="screen active">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+                <label>الشركة المستضيفة / العميل</label>
+                <input type="text" id="inp-client-company" class="form-control" placeholder="مثال: شركة القاهرة للأدوية">
+            </div>
+            <div class="form-group">
+                <label>مسؤول العميل بالموقع</label>
+                <input type="text" id="inp-client-rep" class="form-control" placeholder="مثال: م. حسام الدين">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+                <label>موقع العمل / المنشأة</label>
+                <input type="text" id="inp-site" class="form-control" placeholder="مثال: محطة الشيلر - مبنى 4">
+            </div>
+            <div class="form-group">
+                <label>فني / مفتش AEC Cooling</label>
+                <input type="text" id="inp-inspector" class="form-control" placeholder="مثال: م. أحمد سلامة">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>وصف المهمة التنفيذية</label>
+            <input type="text" id="inp-task" class="form-control" placeholder="مثال: فك وتغيير كباس شيلر مع أعمال لحام">
+        </div>
+
+        <div class="modules-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="margin: 0; font-size: 0.9rem; color: #0f172a;">الأنشطة الميدانية المشمولة:</h3>
+                <span id="selected-modules-count" style="font-size: 0.75rem; color: #0f4c81; font-weight: 700;">0 مختارة</span>
+            </div>
+
+            <!-- أزرار الاختيار السريع -->
+            <div class="preset-pills">
+                <button type="button" class="preset-pill" onclick="applyPreset('chiller')">صيانة شيلرات ترين (1-5، 9)</button>
+                <button type="button" class="preset-pill" onclick="applyPreset('erection')">تركيبات وارتفاعات (1، 2، 6، 7، 9)</button>
+                <button type="button" class="preset-pill" onclick="applyPreset('painting')">دهانات السابورتات (1، 2، 8، 9)</button>
+                <button type="button" class="preset-pill" onclick="applyPreset('all')">تحديد الكل (9 خطوات)</button>
+                <button type="button" class="preset-pill" onclick="applyPreset('none')">إلغاء التحديد</button>
+            </div>
+            
+            <div id="modules-list-container">
+                <div style="text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem;">جاري تحميل الأنشطة...</div>
+            </div>
+        </div>
+
+        <!-- تنبيه SIMOPS -->
+        <div id="simops-live-warning" style="display: none; background: #fef2f2; border: 1px solid #ef4444; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.8rem; color: #991b1b; line-height: 1.4;"></div>
+
+        <!-- زر استئناف المسودة المحفوظة -->
+        <button id="btn-resume-draft" type="button" style="display: none; background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; border-radius: 8px; padding: 10px; font-size: 0.85rem; font-weight: 700; width: 100%; margin-bottom: 10px; cursor: pointer;">
+            استئناف المسودة المحفوظة
+        </button>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button id="btn-start" class="btn-primary">
+                <span>بدء الفحص</span>
+            </button>
+            <button id="btn-open-ent-permits" type="button" style="background: #ffffff; border: 1.5px solid #0f4c81; color: #0f4c81; border-radius: 8px; padding: 12px 10px; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;">
+                <span>تصاريح العمل</span>
+            </button>
+        </div>
+    </div>
+
+
+    <!-- الشاشة 2: بطاقات الأسئلة خطوة بخطوة -->
+    <div id="screen-wizard" class="screen">
+        <div class="progress-bar-container">
+            <div id="wizard-progress" class="progress-bar"></div>
+        </div>
+
+        <div class="step-meta">
+            <span id="wizard-step-label">سؤال 1 من 15</span>
+            <span id="wizard-module-name" class="badge">الفحص العام</span>
+        </div>
+
+        <div class="question-card">
+            <div id="q-category" class="question-category">مهمات الوقاية</div>
+            <div id="q-text" class="question-text">نص السؤال يظهر هنا...</div>
+        </div>
+
+        <!-- أزرار الإجابة -->
+        <div id="answers-panel" class="answers-grid">
+            <button id="btn-safe" class="btn-ans safe">
+                <span>مستوفٍ / آمن</span>
+            </button>
+            <button id="btn-hazard" class="btn-ans hazard">
+                <span>يوجد خطر / غير مطابق</span>
+            </button>
+            <button id="btn-na" class="btn-ans na">
+                <span>لا ينطبق</span>
+            </button>
+        </div>
+
+        <!-- صندوق الإجراء التصحيحي عند وجود خطر -->
+        <div id="hazard-box" class="hazard-action-box">
+            <label>الإجراء التصحيحي المطلوب:</label>
+            <input type="text" id="inp-custom-action" class="form-control" placeholder="حدد الإجراء المطلوب...">
+            
+            <label style="margin-top: 8px;">الأولوية:</label>
+            <div class="priority-pills">
+                <div id="pill-urgent" class="pill-btn active urgent">عاجل</div>
+                <div id="pill-day24" class="pill-btn day24">خلال 24 ساعة</div>
+            </div>
+
+            <button id="btn-confirm-hazard" class="btn-next-hazard">حفظ والمتابعة</button>
+        </div>
+
+        <!-- زر فتح واختيار تصاريح العمل وبنودها -->
+        <button id="btn-open-permits-modal" type="button" style="width: 100%; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span id="permits-btn-label">بنود تصاريح العمل</span>
+            <span id="permits-btn-badge" style="background: #0f4c81; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem;">0 مختارة</span>
+        </button>
+
+        <!-- زر إضافة بند فحص مخصص -->
+        <button id="btn-open-custom-modal" class="btn-add-custom">
+            <span>+ إضافة بند فحص مخصص</span>
+        </button>
+
+        <div class="wizard-nav">
+            <button id="btn-prev" class="btn-back">السابق</button>
+            <span id="q-id-tag" style="font-size: 0.75rem; color: #64748b;">#gen_01</span>
+        </div>
+    </div>
+
+    <!-- الشاشة 3: النتائج والاعتماد وتصدير PDF -->
+    <div id="screen-result" class="screen">
+        <div id="result-score-card" class="score-card">
+            <div id="res-score-num" class="score-number">100%</div>
+            <div id="res-score-status" class="score-status">مقبول ومصرح بالعمل</div>
+            <div id="res-acceptance-note" style="font-size: 0.78rem; color: #475569; margin: 6px 0 10px 0; line-height: 1.4;"></div>
+            <div class="stats-mini-grid">
+                <div class="mini-stat">
+                    <div id="res-total" class="num" style="color: #0f4c81;">0</div>
+                    <div class="lbl">مفحوص</div>
+                </div>
+                <div class="mini-stat">
+                    <div id="res-safe" class="num" style="color: #15803d;">0</div>
+                    <div class="lbl">مستوفٍ</div>
+                </div>
+                <div class="mini-stat">
+                    <div id="res-hazards" class="num" style="color: #b91c1c;">0</div>
+                    <div class="lbl">مخاطر</div>
+                </div>
+            </div>
+            <div class="stats-mini-grid" style="margin-top: 8px; border-top: 1px solid #cbd5e1; padding-top: 8px;">
+                <div class="mini-stat">
+                    <div id="res-pts-actual" class="num" style="color: #0f172a; font-size: 1rem;">0</div>
+                    <div class="lbl">نقاط الخطر الفعلية</div>
+                </div>
+                <div class="mini-stat">
+                    <div id="res-pts-acceptable" class="num" style="color: #15803d; font-size: 1rem;">0</div>
+                    <div class="lbl">الحد المقبول</div>
+                </div>
+                <div class="mini-stat">
+                    <div id="res-pts-max" class="num" style="color: #b45309; font-size: 1rem;">0/25</div>
+                    <div class="lbl">أعلى خطر فردي</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تنبيهات SIMOPS في شاشة النتائج -->
+        <div id="simops-result-box" style="display: none; margin-bottom: 12px;"></div>
+
+        <!-- تصاريح العمل المطلوبة -->
+        <div class="action-list-title" style="margin-top: 6px;">تصاريح العمل المطلوبة:</div>
+        <div id="ptw-list-container" style="margin-bottom: 12px;"></div>
+
+        <div class="action-list-title">الإجراءات التصحيحية:</div>
+        <div id="actions-list-container" class="actions-scroll-box">
+            <!-- تُحقن الإجراءات هنا ديناميكياً -->
+        </div>
+
+        <!-- سجل التفتيش الميداني الشامل -->
+        <div class="action-list-title" style="margin-top: 10px;">سجل التفتيش الميداني الشامل لكافة بنود واشتراطات السلامة:</div>
+        <div id="all-inspected-container" style="overflow-x: auto; margin-bottom: 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;">
+            <!-- يُحقن جدول كافة بنود التفتيش هنا ديناميكياً -->
+        </div>
+
+        <!-- لوحات التوقيع الإلكتروني باللمس -->
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 12px;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #0f4c81; margin-bottom: 8px;">التوقيع الإلكتروني:</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #334155; margin-bottom: 4px;">
+                        <span>منفذ AEC Cooling</span>
+                        <button type="button" onclick="clearSignature('contractor')" style="background: none; border: none; color: #b91c1c; cursor: pointer; font-size: 0.72rem;">مسح</button>
+                    </div>
+                    <canvas id="sig-contractor-canvas" width="180" height="70" style="width: 100%; height: 70px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; touch-action: none; cursor: crosshair;"></canvas>
+                    <img id="sig-contractor-img" class="sig-print-img" alt="توقيع المقاول" style="display: none;" />
+                </div>
+                <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #334155; margin-bottom: 4px;">
+                        <span>مسؤول العميل</span>
+                        <button type="button" onclick="clearSignature('client')" style="background: none; border: none; color: #b91c1c; cursor: pointer; font-size: 0.72rem;">مسح</button>
+                    </div>
+                    <canvas id="sig-client-canvas" width="180" height="70" style="width: 100%; height: 70px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; touch-action: none; cursor: crosshair;"></canvas>
+                    <img id="sig-client-img" class="sig-print-img" alt="توقيع العميل" style="display: none;" />
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button id="btn-print-report" type="button" class="btn-primary" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px; font-weight: 700; border-radius: 8px; background: #0f4c81; color: #fff; border: none; cursor: pointer;">
+                <span>طباعة التقرير 🖨️</span>
+            </button>
+            <button id="btn-download-pdf" class="btn-export-pdf" style="flex: 1; margin: 0;">
+                <span>تحميل التقرير (PDF)</span>
+            </button>
+        </div>
+
+        <button id="btn-restart" class="btn-reset">فحص جديد</button>
+    </div>
+</div>
+
+<!-- نافذة منبثقة لإضافة بند فحص مخصص -->
+<div id="custom-modal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>إضافة بند فحص مخصص</h3>
+            <button id="btn-close-modal" class="btn-close-x">✕</button>
+        </div>
+        <div class="form-group">
+            <label>نص بند الفحص أو الملاحظة:</label>
+            <input type="text" id="inp-c-text" class="form-control" placeholder="مثال: هل توجد فتحات أرضية مكشوفة؟">
+        </div>
+        <div class="form-group">
+            <label>التصنيف (اختياري):</label>
+            <input type="text" id="inp-c-module" class="form-control" value="ملاحظات ميدانية">
+        </div>
+        <div class="form-group">
+            <label>الحالة:</label>
+            <div class="custom-status-options">
+                <button type="button" id="btn-c-safe" class="c-status-btn active safe">مستوفٍ / آمن</button>
+                <button type="button" id="btn-c-hazard" class="c-status-btn hazard">يوجد خطر</button>
+            </div>
+        </div>
+        <div id="c-hazard-details" style="display: none;">
+            <div class="form-group">
+                <label style="color: #991b1b;">الإجراء التصحيحي المطلوب:</label>
+                <input type="text" id="inp-c-action" class="form-control" placeholder="مثال: تغطية الفتحة وتثبيت شريط تحذيري">
+            </div>
+            <div class="form-group">
+                <label style="color: #991b1b;">الأولوية:</label>
+                <div class="priority-pills">
+                    <div id="pill-c-urgent" class="pill-btn active urgent">عاجل</div>
+                    <div id="pill-c-day24" class="pill-btn day24">خلال 24 ساعة</div>
+                </div>
+            </div>
+        </div>
+        <button id="btn-save-custom" class="btn-primary" style="margin-top: 14px;">
+            <span>حفظ البند</span>
+        </button>
+    </div>
+</div>
+
+<!-- نافذة تصاريح العمل وبنودها التفاعلية -->
+<div id="permits-modal" class="modal-overlay">
+    <div class="modal-card" style="max-height: 88vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+            <h3>اختيار تصاريح العمل وفحص بنودها</h3>
+            <button id="btn-close-permits-modal" class="btn-close-x">✕</button>
+        </div>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 10px;">
+            حدد التصاريح المطلوبة، ثم علّم على كل بند (مستوفٍ / غير مستوفٍ):
+        </div>
+        <div id="permits-modal-body" style="flex: 1; overflow-y: auto; padding-left: 4px; margin-bottom: 10px;">
+            <!-- تُحقن التصاريح وبنودها هنا ديناميكياً -->
+        </div>
+        <button id="btn-save-permits" class="btn-primary" style="margin-top: auto;">
+            <span>حفظ بنود التصاريح</span>
+        </button>
+    </div>
+</div>
+
+<!-- نافذة سجل التصاريح النشطة وأقفال LOTO -->
+<div id="enterprise-permits-modal" class="modal-overlay">
+    <div class="modal-card" style="max-height: 88vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+            <h3>سجل التصاريح</h3>
+            <button id="btn-close-ent-permits" class="btn-close-x">✕</button>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 10px;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #0f4c81; margin-bottom: 8px;">إنشاء تصريح جديد</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px;">
+                <select id="new-permit-type" class="form-control" style="font-size: 0.8rem; padding: 8px;">
+                    <option value="GENERAL_PTW">تصريح عمل عام (General PTW)</option>
+                    <option value="HOT_WORK">تصريح عمل ساخن (Hot Work)</option>
+                    <option value="LOTO">تصريح عزل طاقة (LOTO)</option>
+                    <option value="WORKING_AT_HEIGHT">تصريح عمل على ارتفاع (Height)</option>
+                    <option value="CHEMICAL">تصريح مواد كيميائية (Chemical)</option>
+                    <option value="CONFINED_SPACE">تصريح أماكن مغلقة (Confined)</option>
+                </select>
+                <select id="new-permit-hours" class="form-control" style="font-size: 0.8rem; padding: 8px;">
+                    <option value="4">صلاحية: 4 ساعات</option>
+                    <option value="8" selected>صلاحية: 8 ساعات</option>
+                    <option value="12">صلاحية: 12 ساعة</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 6px;">
+                <input type="text" id="new-permit-number" class="form-control" placeholder="رقم/وصف مخصص (اختياري)" style="font-size: 0.8rem; padding: 8px; flex: 1;">
+                <button id="btn-create-manual-permit" type="button" style="background: #0f4c81; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                    إنشاء
+                </button>
+            </div>
+        </div>
+        <div style="font-size: 0.78rem; color: #475569; margin-bottom: 8px;">
+            التصاريح المسجلة (مع أقفال العزل LOTO):
+        </div>
+        <div id="ent-permits-body" style="flex: 1; overflow-y: auto; padding-left: 4px;"></div>
+    </div>
+</div>
+
+
+<style id="offline-print-style">
+#offline-print-report { display: none; }
+@media print {
+    body > *:not(#offline-print-report) { display: none !important; }
+    #offline-print-report {
+        display: block !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+        padding: 18px;
+        direction: rtl;
+    }
+    #offline-print-report table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+    #offline-print-report th, #offline-print-report td { border: 1px solid #cbd5e1; padding: 6px; text-align: right; }
+    #offline-print-report th { background: #f1f5f9; }
+}
+</style>
+
+<div id="offline-print-report"></div>
+<script>
+(function() {
+    window.__PRJ29_OFFLINE__ = true;
+    const OFFLINE_DATA = {"questions": {"version": "2.0", "project": "PRJ-28-hse-risk-assessment", "title": "تحليل وتقييم مخاطر — شركة AEC Cooling (سطح المبنى عند الشيلرات - صيانة شيلرات ترين والمقاولات)", "contractor_default": "AEC Cooling", "modules": [{"id": "step_1_workers_entry", "step_number": 1, "name": "1. دخول الأفراد العاملين إلى المصنع", "description": "محاضرة التوعية، بوابة دخول المشاة، الممرات الآمنة، منع الركض، ومهمات الوقاية", "tasks": "دخول الأفراد العاملين", "hazard_category": "مخاطر التعثر والسقوط / مخاطر المركبات المتحركة", "risk_initial": {"severity": 4, "likelihood": 2, "result": 8}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s1_q1", "category": "إجراءات الدخول والتوعية", "text": "هل تم عمل محاضرة توعية وتأهيل للأفراد العاملين للتعرف على تعليمات السلامة والصحة المهنية داخل المصنع ومعرفة نقاط التجمع ومسالك الهروب؟", "hazard_desc": "التعثر أو الانزلاق أو السقوط والاصطدام بالمعدات الثابتة مسبباً جروحاً وكدمات", "default_action": "عقد محاضرة التوعية وتأهيل كافة الأفراد بنقاط التجمع ومسالك الهروب قبل بدء التحرك", "priority": "عاجل فوراً"}, {"id": "s1_q2", "category": "بوابات الدخول ومسارات الحركة", "text": "هل يتم الالتزام ببوابة دخول الأفراد مع المنع التام للدخول من بوابة السيارات والمعدات؟", "hazard_desc": "الاصطدام بالمعدات أو السيارات المتحركة مسبباً كسوراً وجروحاً وكدمات", "default_action": "إلزام جميع العاملين ببوابة المشاة ومنع التواجد أو الدخول من بوابات السيارات نهائياً", "priority": "عاجل فوراً"}, {"id": "s1_q3", "category": "مسارات المشاة الآمنة", "text": "هل يلتزم العاملون بالممرات الآمنة المخصصة لسير المشاة وعدم الدخول في الأماكن غير المخصصة للعمل؟", "hazard_desc": "التواجد في مسارات الآلات والسيارات أو الأماكن الخطرة والاصطدام بالمعدات", "default_action": "توجيه الأفراد للسير في ممرات المشاة المحددة حصراً ومنع السير في مسارات السيارات", "priority": "عاجل فوراً"}, {"id": "s1_q4", "category": "انضباط الحركة بالموقع", "text": "هل يُمنع الركض داخل المصنع بالطرق الخارجية أو الرئيسية نهائياً؟", "hazard_desc": "خطر التعثر والانزلاق والاصطدام نتيجة الركض داخل المنشأة", "default_action": "التنبيه المشدد على جميع العمال بمنع الركض والالتزام بالمشي المنضبط", "priority": "عاجل فوراً"}, {"id": "s1_q5", "category": "مهمات الوقاية الشخصية", "text": "هل يلتزم جميع العاملين بارتداء مهمات الوقاية الشخصية كاملة (خوذة، حذاء سلامة، نظارة، قفازات)؟", "hazard_desc": "التعرض لإصابات الرأس والعين والقدمين نتيجة غياب مهمات الوقاية", "default_action": "إلزام كافة الأفراد بارتداء مهمات الوقاية كاملة قبل الدخول", "priority": "عاجل فوراً"}, {"id": "s1_q6", "category": "تصاريح الدخول", "text": "هل تم إصدار ورقة تصريح الدخول للعاملين من قِبل مسؤول السلامة بالشركة؟", "hazard_desc": "دخول أفراد غير مصرح لهم بالعمل داخل المنشأة الصناعية", "default_action": "استخراج ورقة الدخول واعتمادها من مسؤول السلامة قبل التوجه لمكان العمل", "priority": "عاجل فوراً"}]}, {"id": "step_2_tools_materials_entry", "step_number": 2, "name": "2. دخول العِدد المستخدمة والخامات إلى مكان العمل", "description": "قيادة دفاعية وسرعة 10 كم/س، فحص كابلات الكهرباء، ومناولة الأوزان أكثر من 25 كجم والأطوال أكثر من 2 م", "tasks": "دخول العدة والخامات والمعدات لمكان العمل", "hazard_category": "مخاطر المركبات المتحركة / مخاطر إرجونوميكية", "risk_initial": {"severity": 4, "likelihood": 2, "result": 8}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s2_q1", "category": "حركة السيارات والمركبات", "text": "هل تم تدريب السائقين على القيادة الدفاعية والالتزام بالطرق المحددة بالمصنع والسرعة المحددة (10 كم/س) والتأكد من سريان رخصة القيادة؟", "hazard_desc": "الاصطدام بالمعدات أو المركبات المتحركة أو المنشآت وتلف الممتلكات وتعطيل حركة السير", "default_action": "إلزام السائقين بسرعة 10 كم/س والتأكد من سريان رخصة القيادة قبل دخول المصنع", "priority": "عاجل فوراً"}, {"id": "s2_q2", "category": "سلامة المشاة حول المعدات", "text": "هل يُمنع منعاً باتاً سير الأفراد العاملين بجوار السيارات أو المعدات المتحركة؟", "hazard_desc": "الاصطدام بالأفراد والمشاة مسبباً كسوراً وجروحاً وكدمات", "default_action": "منع السير بجوار السيارات وإلزام السائقين ومساعديهم بإبعاد المشاة", "priority": "عاجل فوراً"}, {"id": "s2_q3", "category": "فحص العِدد والأدوات", "text": "هل تم فحص جميع العِدد والأدوات والمعدات الكهربائية قبل العمل بها والتأكد من صلاحيتها ومطابقتها للمواصفات؟", "hazard_desc": "حوادث تشغيل وتلف الممتلكات وإصابات ناتجة عن استخدام عِدد غير صالحة", "default_action": "فحص العِدد واستبعاد أي أداة تالفة فوراً وتوفير البديل الصالح", "priority": "عاجل فوراً"}, {"id": "s2_q4", "category": "كابلات وتوصيلات الكهرباء", "text": "هل تم فحص جميع كابلات الكهرباء والتأكد من عزلها وسلامة الفيش والأحمال المناسبة وإثباتها بسجلات الفحص الخاصة بالمصنع؟", "hazard_desc": "خطر التماس والصعق الكهربائي واشتعال حرائق", "default_action": "عزل الكابلات والتأكد من سلامة الفيشة والتحميل السليم وإثباتها في السجلات", "priority": "عاجل فوراً"}, {"id": "s2_q5", "category": "المناولة اليدوية والتشوين", "text": "هل يتم في حالة الأوزان أكثر من 25 كجم أو الأطوال أكثر من 2 متر توزيع العمل على أكثر من فرد مع اختيار مكان مناسب لتشوين الخامات؟", "hazard_desc": "التواء وانزلاق غضروفي وإصابات في العمود الفقري نتيجة رفع الحمل بطريقة خاطئة", "default_action": "توزيع الأوزان (> 25 كجم) والأطوال (> 2 م) على أكثر من فرد وتشوين الخامات في مكان آمن", "priority": "عاجل فوراً"}]}, {"id": "step_3_chiller_welding", "step_number": 3, "name": "3. صيانة الشيلرات: 1- أعمال لحام التسريبات", "description": "لمبة اللحام، أسطوانات أكسجين 35 كجم واستيلين 40 كجم ونيتروجين 55 كجم، خراطيم 350 psi، صمامات عدم الرجوع، وبطانية الحريق 11 م", "tasks": "أعمال لحام التسريبات بلمبة لحام وأسطوانات أكسجين واستيلين ونيتروجين للضغط", "hazard_category": "مخاطر الحريق / التعرض للاشتعال", "risk_initial": {"severity": 5, "likelihood": 3, "result": 15}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s3_q1", "category": "تصاريح وتوعية اللحام", "text": "هل تم استخراج تصاريح العمل المناسبة (رئيسي - ساخن) وعمل محاضرة توعية لشرح مخاطر العمل وتدريب العاملين على قاعدة الإطفاء؟", "hazard_desc": "التعرض للاشتعال والحريق وحروق ووفاة", "default_action": "استخراج وتفعيل تصريح العمل الساخن وتدريب الطاقم على قواعد الإطفاء ومخاطر اللهب", "priority": "عاجل فوراً"}, {"id": "s3_q2", "category": "أسطوانات الغاز وطقم اللحام", "text": "هل أسطوانات اللحام (35 كجم أكسجين، 40 كجم استيلين، 60 كجم نيتروجين) مزودة بكاب وعربة تنقل لطقم اللحام ومثبتة بسلاسل؟", "hazard_desc": "سقوط الأسطوانات وانكسار الصمامات أو انفجارها تحت الضغط", "default_action": "تثبيت الأسطوانات رأسياً بسلسلة حديدية على عربة النقل المخصصة وتركيب الكاب الواقي", "priority": "عاجل فوراً"}, {"id": "s3_q3", "category": "سلامة لمبة وخراطيم اللحام", "text": "هل تم فحص لمبة اللحام الأمريكية والتأكد من استخدام عدادات هارس وخراطيم ضغط 350 psi مزودة بعدد 2 صمام عدم رجوع؟", "hazard_desc": "ارتداد اللهب داخل الخراطيم والأسطوانات مسبباً انفجاراً هائلاً", "default_action": "التأكد من وجود صمامي عدم الرجوع (Flashback Arrestors) وسلامة خراطيم الـ 350 psi", "priority": "عاجل فوراً"}, {"id": "s3_q4", "category": "معدات مكافحة الحرائق", "text": "هل تتوفر معدات مكافحة الحرائق وسلامتها وصلاحيتها للاستخدام وتواجد عدد 2 طفايات حريق بودرة جافة 6 كجم على الأقل؟", "hazard_desc": "اشتعال شرر دون وجود وسيلة إطفاء سريعة للسيطرة الفورية على الحريق", "default_action": "تجهيز وتثبيت عدد 2 طفاية بودرة جافة 6 كجم معتمدة بجوار منطقة اللحام", "priority": "عاجل فوراً"}, {"id": "s3_q5", "category": "عزل المواد المشتعلة وبطانيات الحريق", "text": "هل تم توفير بطانية حريق في حالة عدم إمكانية إبعاد الأعمال الساخنة عن المواد القابلة للاشتعال بدائرة قطرها 11 متراً؟", "hazard_desc": "تطاير الشرر واشتعال المواد المجاورة في محيط العمل", "default_action": "فرش بطانيات حريق عازلة لتغطية أي مواد قابلة للاشتعال في محيط 11 متراً", "priority": "عاجل فوراً"}, {"id": "s3_q6", "category": "مهمات وقاية اللحام", "text": "هل يلتزم الفنيون بارتداء مهمات الوقاية كاملة (خوذة، حذاء سلامة، واقي الأيدي/جوانتي ضد القطع والحريق، أفرول ضد الحريق، ونظارة لحام)؟", "hazard_desc": "حروق شديدة بالجلد والأطراف وتلف شبكية العين بفعل الأشعة واللهب", "default_action": "إلزام الفني ومساعديه بكامل ملابس ومهمات الوقاية المقاومة للحريق", "priority": "عاجل فوراً"}]}, {"id": "step_4_chiller_vibration_isolators", "step_number": 4, "name": "4. صيانة الشيلرات: 2- أعمال تبديل قواعد الاهتزاز", "description": "فك مواسير المياه، تحميل جزء جزء بروافع 2.5 طن معايرة مسافة رفع لا تزيد عن 12 سم، وروافع مساندة للطوارئ", "tasks": "تحميل جزء جزء من الشيلر وتبديل القاعدة القديمة بالجديدة بمسافة رفع لا تزيد عن 12 سم باستخدام رافعة يدوي عدد 2 حمولة 2.5 طن معايرة بعد فك مواسير المياه", "hazard_category": "مخاطر العمل على ارتفاعات / التعثر أو السقوط أو الاصطدام بالمعدات الثابتة وسقوط العدد", "risk_initial": {"severity": 4, "likelihood": 3, "result": 12}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s4_q1", "category": "تصاريح وتنسيق تبديل القواعد", "text": "هل تم استخراج تصاريح العمل اللازمة (رئيسي - ارتفاعات - ساخن) والتنسيق مع فني الصيانة الموجود بالوردية أو المشرف؟", "hazard_desc": "مباشرة أعمال رفع وتفكيك لقواعد الشيلر دون تصريح وتنسيق تشغيلي", "default_action": "استخراج واعتماد التصاريح والتنسيق الكامل مع مهندس/فني وردية المصنع", "priority": "عاجل فوراً"}, {"id": "s4_q2", "category": "فك شبكة مواسير المياه", "text": "هل تم فك الشيلر من مواسير المياه الواصلة عليه بالكامل قبل البدء في رفع أو تحميل الشيلر؟", "hazard_desc": "كسر خطوط مواسير المياه أو تلف الفلنشات والوصلات المرنة وتسريب المياه", "default_action": "التأكد التام من تحرير كافة مواسير المياه والوصلات قبل وضع الروافع والتحميل", "priority": "عاجل فوراً"}, {"id": "s4_q3", "category": "روافع التحميل المعايرة وروافع الطوارئ", "text": "هل يتم استخدام عدد 2 رافعات يدوي من الجانب الأول حمولة الواحدة 2500 كجم معايرة مع بقاء عدد 2 أخرى ساندة للطوارئ؟", "hazard_desc": "انهيار الرافعة تحت الحمل وسقوط الشيلر وتحطيم القواعد والمعدات", "default_action": "استخدام الروافع المعايرة (2.5 طن) وتثبيت رافعتين إضافيتين كسند أمان للطوارئ", "priority": "عاجل فوراً"}, {"id": "s4_q4", "category": "مسافة الرفع الآمنة (12 سم)", "text": "هل يتم الالتزام بألا تزيد مسافة رفع الشيلر عن 12 سم كحد أقصى لتبديل القاعدة القديمة بالجديدة ثم الانتقال للجانب الآخر؟", "hazard_desc": "انقلاب الشيلر أو انزلاقه من على القواعد بسبب الرفع الزائد عن الحد المسموح", "default_action": "معايرة مسافة الرفع بما لا يتعدى 12 سم وتركيب القواعد خطوة بخطوة لكل جانب", "priority": "عاجل فوراً"}, {"id": "s4_q5", "category": "عزل منطقة العمل", "text": "هل تم عزل منطقة العمل بأقماع وأشرطة تحذيرية لمنع مرور أشخاص أو معدات أثناء العمل؟", "hazard_desc": "تصادم أشخاص ومعدات وسقوط العِدد على المارة وإصابات جروح وكسور", "default_action": "تطويق محيط الشيلر بالكامل بالأقماع والأشرطة التحذيرية ومنع اقتراب غير المختصين", "priority": "عاجل فوراً"}, {"id": "s4_q6", "category": "صاروخ الفك وأسطوانات القطعية", "text": "هل استخدام الصاروخ 4 بوصة مزود بغطاء أسطوانات قطعية مع مراعاة مطابقة السرعة مع سرعة الصاروخ واستخدام المفاتيح البلدي؟", "hazard_desc": "كسر أسطوانة الصاروخ وتطاير شظايا حادة مسببة جروحاً قطعية خطيرة", "default_action": "تركيب غطاء الصاروخ الواقي واستخدام أسطوانات مطابقة للسرعة واستخراج تصريح الفحص", "priority": "عاجل فوراً"}, {"id": "s4_q7", "category": "وسيلة الإنقاذ ومهمات الوقاية", "text": "هل تتوفر وسيلة إنقاذ (سلم بهاندريل) لحالات الطوارئ مع إزالة المخلفات وارتداء مهمات الوقاية (خوذة، حذاء سلامة، فيست، واقي أيدي، حزام أمان، نظارة)؟", "hazard_desc": "تعثر وسقوط العاملين وصعوبة الإخلاء في حالات الطوارئ", "default_action": "توفير السلم المزود بهاندريل وإزالة المخلفات والتزام الفنيين بحزام الأمان ومهمات الوقاية", "priority": "عاجل فوراً"}]}, {"id": "step_5_chiller_vacuum_charging", "step_number": 5, "name": "5. صيانة الشيلرات: 3- أعمال شحن الشيلر بالفريون وتشغيله", "description": "تفريغ الهواء بطلمبة فاكيوم 1/2 حصان، كابل فردي بدون مشترك على حوامل، خراطيم شحن 250 psi بمحابس، وتصريح LOTO", "tasks": "تفريغ الشيلر من الهواء بمساعدة طلمبة فاكيوم 1/2 حصان 220 فولت والشحن بعدادات مخصصة ومراجعة الشاشة والأعطال", "hazard_category": "مخاطر كهرباء / التعرض للصعق الكهربائي", "risk_initial": {"severity": 4, "likelihood": 2, "result": 8}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s5_q1", "category": "تصاريح الكهرباء وعزل LOTO", "text": "هل تم استخراج التصاريح اللازمة (رئيسي - ساخن - LOTO) وتطبيق إجراءات عزل الطاقة الكهربائية والتأكد منها؟", "hazard_desc": "التعرض للصعق الكهربائي وحروق وحرائق أثناء فك وتوصيل الدائرة", "default_action": "استخراج تصريح LOTO وعزل القواطع وتأمينها بالقفل والبطاقة التحذيرية", "priority": "عاجل فوراً"}, {"id": "s5_q2", "category": "فحص طلمبة الفاكيوم ومصدر الكهرباء", "text": "هل تم فحص طلمبة الفاكيوم (1/2 حصان 220 فولت) من قِبل مسؤول السلامة والتوصيل من مصدر كهرباء مناسب ومعتمد بالتنسيق مع فني المصنع؟", "hazard_desc": "صعق كهربائي أو احتراق الموتور نتيجة استخدام طلمبة غير مفحوصة أو مصدر تيار غير مستقر", "default_action": "فحص طلمبة الفاكيوم واعتماد وصلات الكهرباء من قِبل فني المصنع ومسؤول السلامة", "priority": "عاجل فوراً"}, {"id": "s5_q3", "category": "منع المشتركات وتأمين الكابلات", "text": "هل تم تجنب التوصيل من وصلة المشترك واستخدام كابل فردي مرفوع من على الأرض على حوامل معزولة وتجنب وضعه على أجزاء حادة أو ساخنة؟", "hazard_desc": "سخونة المشتركات وتماس كهربائي واشتعال حرائق أو صعق بسبب مرور الكابل على مياه أو حواف حادة", "default_action": "استبعاد المشتركات العادية واستخدام كابل مفرد محمي ومرفوع على حوامل عازلة", "priority": "عاجل فوراً"}, {"id": "s5_q4", "category": "سلامة الوصلات والفيش الصناعية", "text": "هل تم فحص الوصلات الكهربائية والتأكد من سلامة العزل والنوع والحجم والفيشة الخاصة بها ووضعها في الفلكسبل الخاص بها؟", "hazard_desc": "تلف عزل الكابل والتعرض للصعق المباشر بجهد 220/380 فولت", "default_action": "فحص سلامة الفيشة والسمك المناسب وتأمين الوصلة داخل خرطوم فلكسبل عازل", "priority": "عاجل فوراً"}, {"id": "s5_q5", "category": "خراطيم وعدادات الشحن", "text": "هل يتم استخدام خراطيم شحن ضغط 250 psi وعدادات شحن مخصصة مزودة بمحابس للغلق ومكافحة الحريق متوفرة؟", "hazard_desc": "انفجار الخرطوم تحت ضغط غاز التبريد أو تسريب الفريون وتجمد أيدي الفنيين", "default_action": "استخدام خراطيم شحن 250 psi بمحابس غلق سليمة وارتداء القفازات والنظارات الواقية", "priority": "عاجل فوراً"}]}, {"id": "step_6_bucket_elevator_installation", "step_number": 6, "name": "6. تركيب Bucket Elevator وشبك حماية بارتفاع 9 أمتار", "description": "مان ليفت، ماكينة لحام، صاروخ، هيلتي، فحص خلو الحائط من الخدمات، سابورتات بارتفاع 1 م، ومناولة بزاوية 90 درجة", "tasks": "أعمال تركيب bucket elevator وتركيب شبك حماية بواسطة مان ليفت وماكينة لحام وصاروخ وهيلتي وعدد يدوية بارتفاع 9 أمتار", "hazard_category": "مخاطر إرجونوميكية / العمل بأوضاع غير مريحة ومخاطر الأعمال اليدوية", "risk_initial": {"severity": 4, "likelihood": 3, "result": 12}, "risk_residual": {"severity": 3, "likelihood": 2, "result": 6}, "responsible": "مسؤول سلامة المقاول / مدير المشروع", "questions": [{"id": "s6_q1", "category": "تصاريح وتأهيل العمالة", "text": "هل تم استخراج تصريح العمل اللازم (رئيسي) واختيار أفراد مدربة ومؤهلة على أداء الأعمال المطلوبة وعمل محاضرة توعية؟", "hazard_desc": "أخطاء تنفيذ وسقوط وإصابات العمود الفقري نتيجة عمل عمالة غير مدربة", "default_action": "استخراج التصريح الرئيسي واختيار الفنيين المؤهلين وتوعيتهم بمخاطر الرفع الميكانيكي", "priority": "عاجل فوراً"}, {"id": "s6_q2", "category": "فحص مسارات الحائط وصلابة الأرضية", "text": "هل تم التأكد من سلامة وصلابة أرضية العمل والرجوع للإدارة الهندسية للتأكد من عدم وجود خدمات مدفونة في الحائط قبل التخريم وتثبيت السابورتات؟", "hazard_desc": "ثقب كابل كهرباء مدفون أو ماسورة مضغوطة أو انهيار السابورتات الحاملة لمواسير 3 بوصة", "default_action": "التأكد من صلابة الأرضية ومراجعة مسارات الخدمات مع الإدارة الهندسية قبل التثبيت بالهيلتي", "priority": "عاجل فوراً"}, {"id": "s6_q3", "category": "فحص المعدات الكهربائية واليدوية", "text": "هل تم فحص المعدات المستخدمة (هيلتي، شنيور، عدد يدوية، صاروخ) والتوصيل بمصدر كهرباء مناسب ومعتمد وبوصلات مفحوصة؟", "hazard_desc": "الصعق الكهربائي وتناثر شظايا أو كسر العدد أثناء التخريم والقطع", "default_action": "فحص المعدات بالكامل والتأكد من سلامة وصلاتها الكهربائية وتوصيلها من لوحة معتمدة", "priority": "عاجل فوراً"}, {"id": "s6_q4", "category": "المناولة اليدوية بزاوية 90 درجة", "text": "هل يتبع العاملون تعليمات المناولة اليدوية بألا يزيد حمل الفرد عن 25 كجم وارتفاع 2 م مع فرد الظهر تماماً والنزول بالقدم زاوية 90 درجة؟", "hazard_desc": "تمزق عضلات وانزلاق غضروفي نتيجة الرفع الخاطئ مع انحناء الظهر", "default_action": "إلزام الفنيين بفرد الظهر والنزول بزاوية 90 درجة وتوزيع الأوزان الثقيلة", "priority": "عاجل فوراً"}, {"id": "s6_q5", "category": "مهمات الوقاية ونظافة الموقع", "text": "هل يرتدي العاملون مهمات الوقاية المناسبة (خوذة، فيست عاكس، جوانتي، نظارة بيضاء، حذاء سلامة) وإزالة المخلفات وتسليم المكان للمسؤول؟", "hazard_desc": "إصابات العين بالرايش وجروح الأيدي والتعثر بالمخلفات", "default_action": "إلزام الطاقم بمهمات الوقاية وتنظيف موقع العمل وتسليمه للمشرف المسؤول فور الانتهاء", "priority": "عاجل فوراً"}]}, {"id": "step_7_piping_heights_crane_scaffold", "step_number": 7, "name": "7. أعمال على ارتفاعات وتجميع مواسير ورشاشات الحريق", "description": "ونش 5 طن وسلة أفراد، فحص جدول الأحمال، موجه ونش Rigger، سقالة بمشاية كاملة، ومان ليفت حتى ارتفاع 9 أمتار", "tasks": "تركيب رشاشات ومواسير حريق (3، 2، 1.5، 1 بوصة) حول التنكات على 4 مراحل بواسطة ونش 5 طن وسلة رفع أشخاص وسقالة ومان ليفت", "hazard_category": "مخاطر العمل على ارتفاعات / سقوط الأفراد من أعلى وسقوط العدد والمواسير", "risk_initial": {"severity": 5, "likelihood": 3, "result": 15}, "risk_residual": {"severity": 3, "likelihood": 2, "result": 6}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s7_q1", "category": "تصاريح الارتفاعات والتوعية", "text": "هل تم استخراج تصريح العمل اللازم (رئيسي - ارتفاعات) وعمل محاضرة توعية للتعامل مع الارتفاعات واستخدام العِدد؟", "hazard_desc": "سقوط أشخاص ومواسير وعِدد مسبباً جروحاً وكسوراً وتلف ممتلكات ووفاة", "default_action": "استخراج تصريح الارتفاعات وتوعية العاملين بمخاطر السقوط وتأمين مسار العمل", "priority": "عاجل فوراً"}, {"id": "s7_q2", "category": "معايرة الونش وجدول الأحمال", "text": "هل تم فحص الونش (5 طن) والتأكد من سلامة شهادة المعايرة ومطابقة الكود ومراجعة جدول الأحمال مع وزن الطرد؟", "hazard_desc": "انقلاب الونش أو انكسار الواير نتيجة رفع أحمال تتجاوز حدود جدول الأحمال", "default_action": "فحص شهادة معايرة الونش ومطابقة كود المعدة ومراجعة جدول الأحمال مع وزن الطرد", "priority": "عاجل فوراً"}, {"id": "s7_q3", "category": "اختبار استقرار الونش والركائز", "text": "هل تم عمل اختبار كامل للونش بفرد البوم وتحقيق 3 نقاط على الشاشة والتأكد من الركائز واستواء الأرض ولف الصينية 360 درجة؟", "hazard_desc": "هبوط ركائز الونش في أرض هشة أو تسريب هيدروليك يؤدي لانقلاب الونش", "default_action": "التأكد من صلابة الأرض وفرد الركائز بالكامل واختبار دوران الصينية 360 درجة", "priority": "عاجل فوراً"}, {"id": "s7_q4", "category": "موجه حركة الونش (Rigger)", "text": "هل يتواجد موجه حركة ونش (Rigger) ملازم للونش بصفة مستمرة وعلى دراية كاملة بعلامات وحركات التوجيه بالإشارة؟", "hazard_desc": "اصطدام بوم الونش أو السلة بالتنكات أو خطوط المواسير لغياب التوجيه المعتمد", "default_action": "تعيين موجه ونش متفرغ يرتدي فيست مميز ومنع أي شخص آخر من إعطاء إشارات للسائق", "priority": "عاجل فوراً"}, {"id": "s7_q5", "category": "سلة رفع الأشخاص والهوك الاحتياطي", "text": "هل سلة رفع الأشخاص معايرة ومربوطة بأربعة ويرات، وتأمين العاملين داخلها بربط حزام الأمان بنقطة ثابتة (الهوك الاحتياطي بالونش)؟", "hazard_desc": "سقوط سلة الأفراد أو سقوط العاملين منها من ارتفاعات شاهقة", "default_action": "فحص ويرات السلة الأربعة وتثبيت حزام الأمان في هوك الونش الاحتياطي المستقل", "priority": "عاجل فوراً"}, {"id": "s7_q6", "category": "فحص المان ليفت (Man-lift)", "text": "هل تم فحص المان ليفت بواسطة قائمة فحص متطابقة مع الرقم المسلسل بشهادة المعايرة والتأكد من رخصة السائق السارية؟", "hazard_desc": "انقلاب المان ليفت أو سقوط العاملين لعطل هيدروليكي أو قيادة غير مؤهلة", "default_action": "فحص المان ليفت بقائمة الفحص واعتماد شهادة المعايرة ورخصة المشغل", "priority": "عاجل فوراً"}, {"id": "s7_q7", "category": "سلامة السقالات والكارت والمشايات", "text": "هل تم فحص السقالة ومطابقتها لجدول الأحمال وتوفير مشاية كاملة، ومنع الوقوف على الهاندريل أو الميدريل أو التوي بورد أو خروج أطراف الجسم؟", "hazard_desc": "سقوط الأفراد من أعلى السقالة أو سقوط عدد على المتواجدين بالأسفل", "default_action": "التأكد من اكتمال السقالة ووجود الكارت الأخضر ومنع الوقوف على الحواجز نهائياً", "priority": "عاجل فوراً"}]}, {"id": "step_8_painting_supports", "step_number": 8, "name": "8. أعمال دهانات السابورتات (تنر ولاكيه)", "description": "مخاطر كيميائية واستنشاق، صحائف MSDS، إيقاف الأعمال الساخنة، توافر 2 طفاية حريق، ومهمات الوقاية", "tasks": "أعمال دهانات السابورتات باستخدام تنر ولاكيه", "hazard_category": "مخاطر المواد الكيميائية / لمس الجلد والعين وانسكابات وتخزين وتهوية", "risk_initial": {"severity": 4, "likelihood": 3, "result": 12}, "risk_residual": {"severity": 3, "likelihood": 2, "result": 6}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s8_q1", "category": "تصاريح الكيماويات وصحيفة MSDS", "text": "هل تم استخراج تصريح العمل اللازم (رئيسي - كيمياويات) واختيار عمالة مؤهلة وتوفير البيانات الخاصة بالمادة (MSDS) والتوعية بمخاطرها؟", "hazard_desc": "تسمم كيميائي أو اختناق والتهابات حادة بالجلد والجهاز التنفسي نتيجة التعرض للمذيبات", "default_action": "استخراج تصريح الكيماويات وتوفير صحيفة MSDS وشرح مخاطر المادة للفنيين", "priority": "عاجل فوراً"}, {"id": "s8_q2", "category": "تخزين ونقل مواد الدهان", "text": "هل يتم إحكام غلق العبوات الخاصة بالمواد المستخدمة في عملية الدهان بطريقة محكمة ونقل الأدوات والخامات في الصندوق الخاص بها؟", "hazard_desc": "انسكاب المواد الكيميائية أو تطاير أبخرة خانقة وسريعة الاشتعال في الممرات", "default_action": "إحكام إغلاق عبوات التنر واللاكيه ونقلها في صناديق مخصصة وتأمين مكان العمل", "priority": "عاجل فوراً"}, {"id": "s8_q3", "category": "منع مخاطر الحريق والاشتعال", "text": "هل تم الإيقاف التام لأي أعمال ساخنة بجوار أعمال الدهانات مع ضرورة وجود عدد 2 طفاية حريق بجانب أعمال الدهانات؟", "hazard_desc": "اشتعال فوري لأبخرة التنر المتطايرة نتيجة الشرر أو اللهب مسبباً حرائق كيميائية", "default_action": "منع أي أعمال لحام أو قطع بجوار الدهانات وتثبيت عدد 2 طفاية حريق بالموقع", "priority": "عاجل فوراً"}, {"id": "s8_q4", "category": "مهمات الوقاية الكيميائية", "text": "هل يرتدي العاملون مهمات الحماية الشخصية المناسبة (خوذة، نظارة، جوانتي، بدلة دهانات، ووجه واقي عند الدهان)؟", "hazard_desc": "تلامس المواد العضوية الحارقة مع الجلد أو العين واستنشاق الأبخرة السامة", "default_action": "إلزام الفنيين بارتداء بدلة الدهانات والكمامات الفلترة والنظارات الواقية", "priority": "عاجل فوراً"}]}, {"id": "step_9_housekeeping_demobilization", "step_number": 9, "name": "9. ترتيب وتنظيف مكان العمل وخروج العِدد والخامات من المصنع", "description": "إزالة المخلفات، المناولة اليدوية الصحيحة لرفع العدد (ظهر مفرود، ركبتان 90 درجة، حمولة < 25 كجم)، وتسليم الموقع", "tasks": "ترتيب وتنظيف مكان العمل وخروج العِدد والخامات من المصنع", "hazard_category": "مخاطر إرجونوميكية / مخاطر كيميائية وأتربة", "risk_initial": {"severity": 4, "likelihood": 2, "result": 8}, "risk_residual": {"severity": 2, "likelihood": 2, "result": 4}, "responsible": "مشرف العمل بالتنسيق مع إدارة السيفتي", "questions": [{"id": "s9_q1", "category": "تصريح إنهاء العمل والتوعية", "text": "هل تم استخراج تصريح العمل المناسب (رئيسي) وعمل محاضرة توعية من مخاطر العمل أثناء إنهاء وتنظيف الموقع؟", "hazard_desc": "وقوع حوادث وسقوط أثناء تجميع العِدد وتحميل الخامات المتبقية", "default_action": "استخراج تصريح الإنهاء والتنبيه على العاملين بالحفاظ على إجراءات السلامة حتى المغادرة", "priority": "عاجل فوراً"}, {"id": "s9_q2", "category": "المناولة اليدوية أثناء جمع العِدد", "text": "هل يتم التأكد من حمل أي حمل بطريقة صحيحة بفرد الظهر تماماً والنزول بالقدم زاوية 90 درجة وألا يزيد حمل الفرد عن 25 كجم وارتفاع 2 م؟", "hazard_desc": "جروح وكسور وإصابات في العمود الفقري نتيجة رفع الصناديق والعِدد بطريقة خاطئة", "default_action": "تطبيق طرق المناولة اليدوية الصحيحة وتوزيع الأوزان على أكثر من فرد", "priority": "عاجل فوراً"}, {"id": "s9_q3", "category": "مهمات الوقاية أثناء التحميل", "text": "هل يرتدي العاملون مهمات الوقاية الشخصية المناسبة (خوذة، فيست عاكس، جوانتي، نظارة بيضاء، حذاء سلامة) حتى خروج العِدد من المصنع؟", "hazard_desc": "إصابة الجهاز الهضمي أو التنفسي بالأتربة أو كدمات الأطراف أثناء تحميل العِدد", "default_action": "إلزام جميع الأفراد بارتداء مهمات الوقاية كاملة حتى إتمام تحميل السيارات والمغادرة", "priority": "عاجل فوراً"}, {"id": "s9_q4", "category": "إزالة المخلفات وتسليم الموقع", "text": "هل تمت إزالة المخلفات الموجودة بمكان العمل وتنظيف الموقع وتسليم مكان العمل نظيفاً وآمناً للشخص المسؤول؟", "hazard_desc": "ترك مخلفات وزيوت تمثل عوائق ومخاطر تعثر وانزلاق وحريق لعمال المنشأة", "default_action": "تنظيف موقع العمل بالكامل وإزالة كافة المخلفات وتسليم المكان رسمياً لمسؤول المنشأة", "priority": "عاجل فوراً"}]}]}, "permits": {"version": "1.0", "permits": [{"permit_code": "GENERAL_PTW", "permit_name": "تصريح العمل العام الرئيسي (General Work Permit)", "icon": "📋", "items": [{"id": "gp_01", "text": "استيفاء أوراق دخول العمالة وتأمين مسالك الطوارئ ونقاط التجمع"}, {"id": "gp_02", "text": "التزام جميع العاملين بمهمات الوقاية الأساسية (خوذة، حذاء سلامة، نظارة، فيست)"}, {"id": "gp_03", "text": "فحص جميع العِدد اليدوية والكهربائية وسلامة عزل الكابلات قبل بدء العمل"}, {"id": "gp_04", "text": "التنسيق المسبق مع مهندس/فني الوردية بالمنشأة وتحديد مشرف العمل المسؤول"}]}, {"permit_code": "HOT_WORK", "permit_name": "تصريح العمل الساخن (Hot Work Permit)", "icon": "🔥", "items": [{"id": "hw_p01", "text": "إخلاء أو تغطية كافة المواد القابلة للاشتعال في دائرة 11 متراً ببطانيات حريق معتمدة"}, {"id": "hw_p02", "text": "توافر عدد 2 طفايات حريق بودرة جافة 6 كجم صالحة ومفحوصة بجوار نقطة اللحام/القطع"}, {"id": "hw_p03", "text": "فحص لمبة اللحام، خراطيم 350 psi، صمامي عدم ارتداد اللهب، وتثبيت الأسطوانات بعربة وسلاسل"}, {"id": "hw_p04", "text": "تعيين مراقب حريق متفرغ طوال العمل ولمدة 30–60 دقيقة بعد الانتهاء وخلو الجو من الأبخرة (< 10% LEL)"}]}, {"permit_code": "WORKING_AT_HEIGHT", "permit_name": "تصريح العمل على ارتفاعات والرفع (Height & Rigging Permit)", "icon": "🪜", "items": [{"id": "wh_p01", "text": "فحص السقالة (كارت أخضر، مشاية، هاندريل، توي بورد) أو شهادة معايرة المان ليفت/الونش"}, {"id": "wh_p02", "text": "ارتداء حزام الأمان الكامل وتثبيته في نقطة ربط صلبة مستقلة أو الهوك الاحتياطي"}, {"id": "wh_p03", "text": "عزل المنطقة السفلية بأقماع وأشرطة تحذيرية وتأمين العِدد اليدوية ضد السقوط"}, {"id": "wh_p04", "text": "توافر وسيلة إنقاذ (سلم بهاندريل) وموجه حركة ونش (Rigger) متفرغ عند استخدام الونش"}]}, {"permit_code": "LOTO", "permit_name": "تصريح عزل الطاقة والأقفال (LOTO Permit)", "icon": "🔒", "items": [{"id": "lo_p01", "text": "فصل القاطع الكهربائي الرئيسي والمصادر الفرعية للشيلر أو المعدة بالكامل"}, {"id": "lo_p02", "text": "تركيب القفل الشخصي وبطاقة التحذير (Lockout / Tagout) على كل نقطة عزل"}, {"id": "lo_p03", "text": "إجراء اختبار التحقق من انعدام الجهد (Test-Verify-Test) بجهاز قياس معاير وتفريغ المكثفات"}, {"id": "lo_p04", "text": "سحب وتفريغ الفريون والضغوط المحصورة (Bleed & Block) والتأكد من وصول العداد للصفر بار"}]}, {"permit_code": "CHEMICAL", "permit_name": "تصريح المواد الكيميائية والدهانات (Chemical Permit)", "icon": "🎨", "items": [{"id": "ch_p01", "text": "توفر صحائف بيانات سلامة المواد (MSDS) للتنر واللاكيه وشرحها للفنيين"}, {"id": "ch_p02", "text": "الإيقاف التام لأي أعمال ساخنة أو مصادر شرر في محيط الدهانات والمذيبات"}, {"id": "ch_p03", "text": "توفر تهوية كافية وإحكام غلق عبوات المذيبات ووجود طفايتي حريق جاهزتين"}, {"id": "ch_p04", "text": "ارتداء مهمات الوقاية الكيميائية (كمامة أبخرة عضوية، نظارة محكمة، بدلة دهان، قفازات)"}]}]}, "zones": [{"zone_id": "zone-roof-chiller-01", "zone_code": "ROOF-CHILLER-01", "zone_name": "سطح المبنى عند الشيلرات (Trane Chillers Roof)", "is_hazardous_area": 0}, {"zone_id": "zone-prod-line-02", "zone_code": "PROD-LINE-02", "zone_name": "خط الإنتاج رقم 2 (Production Line 02)", "is_hazardous_area": 0}, {"zone_id": "zone-tank-farm-01", "zone_code": "TANK-FARM-01", "zone_name": "منطقة التنكات والمذيبات (Tank Farm - ATEX)", "is_hazardous_area": 1}, {"zone_id": "zone-main-substation", "zone_code": "MAIN-SUBSTATION", "zone_name": "محطة المحولات واللوحات الرئيسية (Substation)", "is_hazardous_area": 1}], "workers": [{"worker_id": "w-emp-405", "badge_qr_code": "EMP-405", "full_name": "أحمد محمود", "company_name": "AEC Cooling", "role": "لحام أرجون وأكسي أسيتيلين", "certifications": {"Certified_Welder_6G": "2027-05-27T15:02:47.013421", "Hot_Work_Safety": "2027-05-27T15:02:47.013421"}}, {"worker_id": "w-emp-406", "badge_qr_code": "EMP-406", "full_name": "سامي إبراهيم", "company_name": "AEC Cooling", "role": "فني تبريد وشيلرات", "certifications": {"LOTO_Authorized": "2027-03-28T15:02:47.013421", "Refrigerant_Recovery": "2027-06-16T15:02:47.013421", "Working_At_Height": "2027-02-26T15:02:47.013421"}}, {"worker_id": "w-emp-407", "badge_qr_code": "EMP-407", "full_name": "كريم حسن", "company_name": "AEC Cooling", "role": "فني تركيبات ورفع", "certifications": {"Working_At_Height": "2026-11-18T15:02:47.013421", "Rigger_Level_1": "2027-04-27T15:02:47.013421"}}]};
+    window.__OFFLINE_DATA__ = OFFLINE_DATA;
+    const PERMITS_STORE_KEY = "prj29_offline_permits_v1";
+    const ASSESSMENTS_STORE_KEY = "prj29_offline_assessments_v1";
+
+    function loadStoredPermits() {
+        try {
+            return JSON.parse(localStorage.getItem(PERMITS_STORE_KEY) || "[]");
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveStoredPermits(list) {
+        try {
+            localStorage.setItem(PERMITS_STORE_KEY, JSON.stringify(list));
+        } catch (_) {}
+    }
+
+    function uuid4() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "off-" + Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+    }
+
+    function makeJsonResponse(obj, status = 200) {
+        return {
+            ok: status >= 200 && status < 300,
+            status: status,
+            json: async () => obj,
+            text: async () => JSON.stringify(obj),
+            blob: async () => new Blob([JSON.stringify(obj)], { type: "application/json" })
+        };
+    }
+
+    function evaluateOfflineAssessment(payload) {
+        const qIndex = {};
+        (OFFLINE_DATA.questions.modules || []).forEach(mod => {
+            const rInit = (mod.risk_initial && mod.risk_initial.result) || 8;
+            const rRes = (mod.risk_residual && mod.risk_residual.result) || 4;
+            (mod.questions || []).forEach(q => {
+                qIndex[q.id] = {
+                    module_name: mod.name,
+                    category: q.category || "سلامة",
+                    text: q.text,
+                    hazard_desc: q.hazard_desc || "",
+                    default_action: q.default_action || "معالجة الخطر فوراً وتأمين الموقع",
+                    priority: q.priority || "عاجل فوراً",
+                    risk_initial: rInit,
+                    risk_residual: rRes,
+                };
+            });
+        });
+
+        let totalEvaluated = 0, safeCount = 0, hazardCount = 0;
+        let totalInitialRisk = 0, acceptableMax = 0, totalActualRisk = 0, maxSingleRisk = 0;
+        const actionItems = [];
+        const allItems = [];
+
+        (payload.answers || []).forEach(ans => {
+            const qid = ans.question_id || "";
+            const status = ans.status || "na";
+            const info = qIndex[qid] || {
+                module_name: ans.module_name || "بند مخصص",
+                category: ans.category || "فحص ميداني",
+                text: ans.question_text || qid,
+                hazard_desc: "خطر ميداني مرصود",
+                default_action: "معالجة الخطر فوراً",
+                priority: "عاجل فوراً",
+                risk_initial: 12,
+                risk_residual: 4,
+            };
+            const initPts = Number(info.risk_initial || 8);
+            const resPts = Number(info.risk_residual || 4);
+            let statusLabel = "لا ينطبق ⚪", action = null, priority = null, actualPts = 0;
+
+            if (status === "safe") {
+                totalEvaluated++; safeCount++;
+                totalInitialRisk += initPts; acceptableMax += resPts; totalActualRisk += resPts;
+                actualPts = resPts;
+                if (actualPts > maxSingleRisk) maxSingleRisk = actualPts;
+                statusLabel = "مستوفٍ وآمن ✅";
+            } else if (status === "hazard") {
+                totalEvaluated++; hazardCount++;
+                totalInitialRisk += initPts; acceptableMax += resPts; totalActualRisk += initPts;
+                actualPts = initPts;
+                if (actualPts > maxSingleRisk) maxSingleRisk = actualPts;
+                statusLabel = "يوجد خطر ⚠️";
+                action = ans.action || info.default_action;
+                priority = ans.priority || info.priority;
+                actionItems.push({
+                    question_id: qid,
+                    module_name: info.module_name,
+                    category: info.category,
+                    question_text: info.text,
+                    hazard_desc: info.hazard_desc,
+                    action,
+                    priority,
+                    risk_score: actualPts,
+                    risk_initial: initPts,
+                });
+            }
+
+            allItems.push({
+                question_id: qid,
+                module_name: info.module_name,
+                category: info.category,
+                question_text: info.text,
+                status,
+                status_label: statusLabel,
+                action,
+                priority,
+                actual_score: actualPts,
+            });
+        });
+
+        const selectedModules = payload.selected_modules || [];
+        const hasHotWork = selectedModules.includes("step_3_chiller_welding") || selectedModules.includes("step_6_bucket_elevator_installation");
+        const hasPainting = selectedModules.includes("step_8_painting_supports");
+        const hasHeightsCrane = selectedModules.includes("step_7_piping_heights_crane_scaffold");
+        const hasGroundTraffic = selectedModules.includes("step_1_workers_entry") || selectedModules.includes("step_2_tools_materials_entry");
+
+        const now = new Date();
+        const dateCode = now.toISOString().slice(0, 10).replace(/-/g, "");
+        const permitDurationHours = Number(payload.permit_duration_hours || 8);
+        const permitDefs = [];
+
+        if (hasHotWork) {
+            permitDefs.push({
+                permit_code: "HOT_WORK",
+                permit_id: `PTW-HW-${dateCode}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+                permit_name: "تصريح عمل ساخن (Hot Work Permit)",
+                conditions: "طفايتي بودرة 6 كجم + بطانية حريق 11 م + مراقبة حريق 60 دقيقة بعد الانتهاء + فحص LEL < 10%",
+            });
+        }
+        if (selectedModules.includes("step_5_chiller_vacuum_charging")) {
+            permitDefs.push({
+                permit_code: "LOTO",
+                permit_id: `PTW-LOTO-${dateCode}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+                permit_name: "تصريح عزل الطاقة والأقفال (LOTO Permit)",
+                conditions: "عزل القاطع الرئيسي + تسجيل رقم القفل الفعلي + Test-Verify-Test + تصفير الفريون",
+            });
+        }
+        if (selectedModules.includes("step_4_chiller_vibration_isolators") || selectedModules.includes("step_6_bucket_elevator_installation") || hasHeightsCrane) {
+            permitDefs.push({
+                permit_code: "WORKING_AT_HEIGHT",
+                permit_id: `PTW-WAH-${dateCode}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+                permit_name: "تصريح عمل على ارتفاعات ورفع (Height & Rigging Permit)",
+                conditions: "فحص السقالة/المان ليفت/الونش + ربط حزام الأمان بنقطة ثابتة + عزل المنطقة السفلية",
+            });
+        }
+        if (hasPainting) {
+            permitDefs.push({
+                permit_code: "CHEMICAL",
+                permit_id: `PTW-CHEM-${dateCode}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+                permit_name: "تصريح مواد كيميائية ودهانات (Chemical Permit)",
+                conditions: "توفر صحائف MSDS + تهوية ميكانيكية/طبيعية + حظر تام للأعمال الساخنة المجاورة",
+            });
+        }
+        permitDefs.push({
+            permit_code: "GENERAL_PTW",
+            permit_id: `PTW-GEN-${dateCode}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`,
+            permit_name: "تصريح العمل العام الرئيسي (General Work Permit)",
+            conditions: `صلاحية التصريح ${permitDurationHours} ساعات — التزام بمهمات الوقاية ومسالك الطوارئ`,
+        });
+
+        const permitChecklists = [];
+        const failedPermits = new Set();
+        const uncheckedPermits = new Set();
+        const existingCodes = new Set(permitDefs.map(p => p.permit_code));
+
+        (payload.permit_checklists || []).forEach(pc => {
+            const pCode = pc.permit_code || "";
+            const pName = pc.permit_name || pCode;
+            const itemsOut = [];
+            let hasFail = false;
+            let hasUnchecked = false;
+
+            (pc.items || []).forEach(it => {
+                const st = it.status || "unchecked";
+                let lbl = "مستوفٍ ✅";
+                if (st === "hazard") {
+                    hasFail = true;
+                    lbl = "غير مستوفٍ ❌";
+                    totalEvaluated++; hazardCount++;
+                    totalInitialRisk += 16; acceptableMax += 4; totalActualRisk += 16;
+                    if (16 > maxSingleRisk) maxSingleRisk = 16;
+                    actionItems.push({
+                        question_id: it.id || pCode,
+                        module_name: `تصريح: ${pName}`,
+                        category: "بنود تصريح العمل",
+                        question_text: it.text || "",
+                        hazard_desc: "بند تصريح عمل غير مستوفٍ (خطر حرج)",
+                        action: "استيفاء اشتراط التصريح فوراً وإيقاف العمل لحين المعالجة",
+                        priority: "عاجل فوراً",
+                        risk_score: 16,
+                        risk_initial: 16,
+                    });
+                } else if (st === "unchecked") {
+                    hasUnchecked = true;
+                    lbl = "غير معلّم (لم يُفحص) ⚠️";
+                    totalEvaluated++; hazardCount++;
+                    totalInitialRisk += 12; acceptableMax += 3; totalActualRisk += 12;
+                    if (12 > maxSingleRisk) maxSingleRisk = 12;
+                    actionItems.push({
+                        question_id: it.id || pCode,
+                        module_name: `تصريح: ${pName}`,
+                        category: "بنود تصريح العمل",
+                        question_text: it.text || "",
+                        hazard_desc: "بند تصريح عمل غير معلّم (لم يتم فحصه)",
+                        action: "فحص البند وتحديد حالته (مستوفٍ أو غير مستوفٍ) قبل اعتماد التصريح",
+                        priority: "إلزامي قبل البدء",
+                        risk_score: 12,
+                        risk_initial: 12,
+                    });
+                } else if (st === "na") {
+                    lbl = "لا ينطبق ⚪";
+                } else {
+                    totalEvaluated++; safeCount++;
+                    totalInitialRisk += 4; acceptableMax += 2; totalActualRisk += 2;
+                    if (2 > maxSingleRisk) maxSingleRisk = 2;
+                }
+                itemsOut.push({ id: it.id || "", text: it.text || "", status: st, status_label: lbl });
+            });
+
+            if (hasFail) failedPermits.add(pCode);
+            if (hasUnchecked) uncheckedPermits.add(pCode);
+            if (pCode && !existingCodes.has(pCode)) {
+                permitDefs.push({
+                    permit_code: pCode,
+                    permit_id: `PTW-${pCode.slice(0, 4)}-${dateCode}`,
+                    permit_name: pName,
+                    conditions: `فحص بنود التصريح (${itemsOut.length} بنود)`,
+                });
+                existingCodes.add(pCode);
+            }
+            permitChecklists.push({
+                permit_code: pCode,
+                permit_name: pName,
+                has_failed_item: hasFail,
+                has_unchecked_item: hasUnchecked,
+                items: itemsOut,
+            });
+        });
+
+        const complianceScore = totalEvaluated > 0 ? Math.round((safeCount / totalEvaluated) * 1000) / 10 : 100.0;
+        const riskReductionPct = totalInitialRisk > 0 ? Math.round(((totalInitialRisk - totalActualRisk) / totalInitialRisk) * 1000) / 10 : 0.0;
+
+        // SIMOPS المحلي + المخزن محلياً على الجهاز
+        const simopsConflicts = [];
+        if (hasHotWork && hasPainting) {
+            simopsConflicts.push({
+                conflict_id: "SIMOPS-01",
+                severity: "CRITICAL",
+                title: "تعارض حرج: أعمال ساخنة/لحام مع دهانات ومذيبات قابلة للاشتعال (10% LEL Hard Stop)",
+                description: "لا يجوز اجتماع أعمال اللحام والقطع الساخنة مع أعمال الدهانات في نفس النطاق والوقت.",
+                blocked_permits: ["HOT_WORK", "CHEMICAL"],
+            });
+        }
+        if (hasHeightsCrane && hasGroundTraffic) {
+            simopsConflicts.push({
+                conflict_id: "SIMOPS-02",
+                severity: "HIGH",
+                title: "تداخل نطاق رأسي: أعمال أوناش وارتفاعات فوق حركة أفراد ومعدات",
+                description: "يلزم عزل المنطقة السفلية بالكامل بشريط تحذيري وأقماع.",
+                blocked_permits: [],
+            });
+        }
+
+        const zoneCode = payload.zone_code || "ROOF-CHILLER-01";
+        const zoneInfo = OFFLINE_DATA.zones.find(z => z.zone_code === zoneCode || z.zone_id === zoneCode) || OFFLINE_DATA.zones[0];
+        const storedPermits = loadStoredPermits();
+        const zoneActive = storedPermits.filter(p => p.zone_code === zoneInfo.zone_code && (p.status === "ACTIVE" || p.status === "PENDING_LOTO"));
+        const requestedCodes = permitDefs.map(p => p.permit_code);
+
+        zoneActive.forEach(ap => {
+            if (requestedCodes.includes("HOT_WORK") && (ap.permit_type === "CHEMICAL" || ap.permit_type === "CONFINED_SPACE")) {
+                simopsConflicts.push({
+                    conflict_id: "SIMOPS-DB-OFFLINE",
+                    severity: "CRITICAL",
+                    title: `تعارض منطقة (${zoneInfo.zone_code}): تصريح ${ap.permit_id} (${ap.permit_type}) نشط حالياً`,
+                    description: "يمنع فتح تصريح عمل ساخن مع وجود دهانات/مذيبات أو مكان مغلق نشط في نفس المنطقة.",
+                    blocked_permits: ["HOT_WORK"],
+                });
+            }
+            if (requestedCodes.includes("CHEMICAL") && ap.permit_type === "HOT_WORK") {
+                simopsConflicts.push({
+                    conflict_id: "SIMOPS-DB-OFFLINE",
+                    severity: "CRITICAL",
+                    title: `تعارض منطقة (${zoneInfo.zone_code}): تصريح عمل ساخن ${ap.permit_id} نشط حالياً`,
+                    description: "يمنع استخدام دهانات/مذيبات أثناء نشاط أعمال ساخنة في نفس المنطقة.",
+                    blocked_permits: ["CHEMICAL"],
+                });
+            }
+        });
+
+        // فحص أهلية العامل
+        let workerComp = null;
+        if (payload.worker_badge && payload.required_cert) {
+            const w = OFFLINE_DATA.workers.find(x => x.badge_qr_code === payload.worker_badge);
+            if (!w) {
+                workerComp = {
+                    badge: payload.worker_badge,
+                    worker_name: "غير مسجل",
+                    required_cert: payload.required_cert,
+                    is_competent: false,
+                    message: `❌ مرفوض: الكود (${payload.worker_badge}) غير مسجل.`,
+                };
+            } else {
+                const expStr = (w.certifications || {})[payload.required_cert];
+                if (!expStr) {
+                    workerComp = {
+                        badge: payload.worker_badge,
+                        worker_name: w.full_name,
+                        required_cert: payload.required_cert,
+                        is_competent: false,
+                        message: `❌ مرفوض: العامل ${w.full_name} لا يملك شهادة (${payload.required_cert}).`,
+                    };
+                } else {
+                    const expDate = new Date(expStr);
+                    const isOk = expDate >= now;
+                    workerComp = {
+                        badge: payload.worker_badge,
+                        worker_name: w.full_name,
+                        required_cert: payload.required_cert,
+                        is_competent: isOk,
+                        message: isOk
+                            ? `✅ مؤهل: ${w.full_name} — شهادة (${payload.required_cert}) سارية.`
+                            : `❌ مرفوض: شهادة (${payload.required_cert}) للعامل ${w.full_name} منتهية الصلاحية.`,
+                    };
+                }
+            }
+        }
+
+        const hasCriticalSimops = simopsConflicts.some(c => c.severity === "CRITICAL");
+        const compFailed = workerComp !== null && !workerComp.is_competent;
+
+        let riskTier = "LOW_GREEN", isHardStop = false;
+        let acceptanceStatus = "مقبول ومصرح بالعمل فوراً 🟢";
+        let acceptanceNote = `نقاط الخطر الفعلية (${totalActualRisk}) تطابق الحد المقبول (${acceptableMax}) في النطاق الأخضر.`;
+        let overallStatus = "مطابق ومستوفٍ للاشتراطات (آمن 🟢)";
+
+        if (hasCriticalSimops || maxSingleRisk >= 15 || compFailed) {
+            riskTier = "CRITICAL_RED";
+            isHardStop = true;
+            acceptanceStatus = "غير مقبول — إيقاف إجباري (Hard Stop) 🔴";
+            acceptanceNote = compFailed
+                ? workerComp.message
+                : (hasCriticalSimops ? "تم رصد تعارض أعمال متزامنة حرج (SIMOPS)." : `رصد خطر حرج (${maxSingleRisk}/25)؛ إيقاف إجباري حتى المعالجة.`);
+            overallStatus = "غير مطابق — إيقاف إجباري يمنع إصدار التصريح (حظر 🔴)";
+        } else if (maxSingleRisk >= 10 || (acceptableMax > 0 && totalActualRisk > acceptableMax * 1.5)) {
+            riskTier = "HIGH_ORANGE";
+            acceptanceStatus = "مرتفع — يتطلب موافقة مزدوجة (مشرف السلامة + مدير الموقع) 🟠";
+            acceptanceNote = `أعلى درجة خطر (${maxSingleRisk}/25)؛ يتطلب استكمال التصاريح وموافقة مزدوجة.`;
+            overallStatus = "خطر مرتفع — يتطلب اعتماداً مزدوجاً 🟠";
+        } else if (maxSingleRisk >= 5 || hazardCount > 0) {
+            riskTier = "MEDIUM_YELLOW";
+            acceptanceStatus = "متوسط — يُسمح بالتصريح بشرط توثيق إجراءات التحكم 🟡";
+            acceptanceNote = `نقاط الخطر الفعلية (${totalActualRisk}) مقابل الحد المقبول (${acceptableMax}).`;
+            overallStatus = "مقبول مشروطاً بتوثيق تنفيذ إجراءات التحكم 🟡";
+        }
+
+        const blockedBySimops = new Set();
+        simopsConflicts.forEach(c => (c.blocked_permits || []).forEach(bp => blockedBySimops.add(bp)));
+
+        const permitsRequired = permitDefs.map(p => {
+            const pCode = p.permit_code;
+            const pFailed = failedPermits.has(pCode);
+            const pUnchecked = uncheckedPermits.has(pCode);
+            const pBlocked = isHardStop || blockedBySimops.has(pCode) || pFailed || pUnchecked;
+            let pStatus = `نشط ومعتمد (${permitDurationHours} ساعات) 🟢`;
+            let dbStatus = "ACTIVE";
+            if (pFailed) {
+                pStatus = "موقوف — بند غير مستوفٍ بالتصريح 🔴";
+                dbStatus = "SUSPENDED";
+            } else if (pUnchecked) {
+                pStatus = "معلق — بنود التصريح غير معلّمة ⚠️";
+                dbStatus = "PENDING_APPROVAL";
+            } else if (pBlocked) {
+                pStatus = "موقوف / مرفوض (Hard Stop) 🔴";
+                dbStatus = "SUSPENDED";
+            } else if (pCode === "LOTO") {
+                pStatus = "معلق حتى تسجيل قفل LOTO (PENDING_LOTO) 🔒";
+                dbStatus = "PENDING_LOTO";
+            } else if (riskTier === "HIGH_ORANGE") {
+                pStatus = "معلق — يتطلب موافقة مزدوجة 🟠";
+                dbStatus = "PENDING_APPROVAL";
+            }
+            const permitUuid = uuid4();
+            if (payload.persist !== false && (dbStatus === "ACTIVE" || dbStatus === "PENDING_LOTO")) {
+                storedPermits.unshift({
+                    permit_id: permitUuid,
+                    permit_code: p.permit_id,
+                    permit_type: pCode,
+                    zone_id: zoneInfo.zone_id,
+                    zone_code: zoneInfo.zone_code,
+                    status: dbStatus,
+                    fire_watch_minutes: pCode === "HOT_WORK" ? 60 : 0,
+                    loto_locks: [],
+                    created_at: now.toISOString(),
+                });
+            }
+            return {
+                ...p,
+                permit_uuid: permitUuid,
+                is_blocked: pBlocked,
+                status: pStatus,
+                db_status: dbStatus,
+                validity_hours: permitDurationHours,
+            };
+        });
+
+        if (payload.persist !== false) {
+            saveStoredPermits(storedPermits.slice(0, 50));
+        }
+
+        const resultObj = {
+            assessment_id: uuid4(),
+            offline_mode: true,
+            date_str: now.toISOString().slice(0, 16).replace("T", " "),
+            contractor_name: payload.contractor_name || "AEC Cooling",
+            client_company_name: payload.client_company_name || "الشركة المستضيفة / العميل",
+            client_rep_name: payload.client_rep_name || "مسؤول المنشأة / العميل",
+            site_name: payload.site_name || zoneInfo.zone_name,
+            zone_code: zoneInfo.zone_code,
+            inspector_name: payload.inspector_name || "مفتش السلامة",
+            task_description: payload.task_description || "فحص سلامة ميداني",
+            compliance_score: complianceScore,
+            risk_reduction_pct: riskReductionPct,
+            total_evaluated: totalEvaluated,
+            safe_count: safeCount,
+            hazard_count: hazardCount,
+            total_initial_risk_points: totalInitialRisk,
+            total_actual_risk_points: totalActualRisk,
+            acceptable_max_points: acceptableMax,
+            max_single_risk: maxSingleRisk,
+            risk_tier: riskTier,
+            is_hard_stop: isHardStop,
+            acceptance_status: acceptanceStatus,
+            acceptance_note: acceptanceNote,
+            overall_status: overallStatus,
+            action_items: actionItems,
+            all_inspected_items: allItems,
+            simops_conflicts: simopsConflicts,
+            worker_competency: workerComp,
+            permit_checklists: permitChecklists,
+            permits_required: permitsRequired,
+            sha256_stamp: "AEC-RA-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Math.random().toString(16).slice(2, 6).toUpperCase(),
+        };
+        window.__LAST_OFFLINE_EVAL__ = resultObj;
+        return resultObj;
+    }
+
+    function renderPrintableReport(evalData, payload) {
+        const container = document.getElementById("offline-print-report");
+        if (!container) return;
+
+        function esc(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function renderSig(dataUrl) {
+            if (dataUrl && typeof dataUrl === "string" && /^data:image[/](png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl.trim())) {
+                return `<img src="${dataUrl.trim()}" style="max-height:70px;border:1px solid #cbd5e1;" />`;
+            }
+            return "<em>غير موقع</em>";
+        }
+
+        const cSig = renderSig(payload.contractor_signature);
+        const clSig = renderSig(payload.client_signature);
+
+        const permitsHtml = (evalData.permits_required || []).map(p => `
+            <tr>
+                <td>${esc(p.permit_id)}</td>
+                <td>${esc(p.permit_name)}</td>
+                <td>${esc(p.status)}</td>
+                <td>${esc(p.conditions)}</td>
+            </tr>
+        `).join("");
+
+        const actionsHtml = (evalData.action_items || []).length === 0
+            ? "<p style='margin:6px 0;font-size:12px;'>كافة اشتراطات السلامة مستوفاة.</p>"
+            : `<table><thead><tr><th>البند</th><th>الخطر</th><th>الإجراء المطلوب</th><th>الدرجة</th></tr></thead><tbody>
+                ${evalData.action_items.map(a => `<tr><td>${esc(a.question_text)}</td><td>${esc(a.hazard_desc)}</td><td>${esc(a.action)}</td><td>${esc(a.risk_score)}/25</td></tr>`).join("")}
+              </tbody></table>`;
+
+        const inspectedHtml = (evalData.all_inspected_items || []).length === 0
+            ? "<p style='margin:6px 0;font-size:12px;'>لا توجد بنود مفحوصة.</p>"
+            : `<table><thead><tr><th>م</th><th>المحور</th><th>بند الفحص</th><th>نتيجة الفحص</th><th>الدرجة</th><th>الإجراء</th></tr></thead><tbody>
+                ${evalData.all_inspected_items.map((it, idx) => `<tr><td style="text-align:center;">${idx + 1}</td><td>${esc(it.module_name || "-")}</td><td>${esc(it.question_text || "-")}</td><td style="text-align:center;">${esc(it.status_label || (it.status === "safe" ? "مستوفٍ وآمن ✅" : (it.status === "hazard" ? "يوجد خطر ⚠️" : "لا ينطبق ⚪")))}</td><td style="text-align:center;">${esc(it.actual_score !== undefined ? it.actual_score : (it.status === "safe" ? 0 : (it.risk_score || 0)))}</td><td>${esc(it.action || (it.status === "safe" ? "مستوفٍ" : (it.status === "na" ? "غير مطلوب" : "-")))}</td></tr>`).join("")}
+              </tbody></table>`;
+
+        container.innerHTML = `
+            <div style="border-bottom: 2px solid #0f2942; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 17px; font-weight: 800; color: #0f2942;">AEC Cooling</div>
+                    <div style="font-size: 11px; color: #475569;">إدارة السلامة والصحة المهنية (HSE)</div>
+                </div>
+                <div style="text-align: left;">
+                    <div style="font-size: 15px; font-weight: 800; color: #0f2942;">تقرير تقييم المخاطر وتصاريح العمل</div>
+                    <div style="font-size: 11px; color: #475569;">Risk Assessment &amp; Permit to Work (JSA / PTW)</div>
+                </div>
+            </div>
+            <p style="font-size:11px;color:#475569;margin:0 0 10px 0;">التاريخ: ${esc(evalData.date_str)} | رقم المرجع: ${esc(evalData.sha256_stamp)}</p>
+            <table>
+                <tr><th>الشركة المنفذة</th><td>${esc(evalData.contractor_name)}</td><th>الموقع / المنطقة</th><td>${esc(evalData.site_name)} (${esc(evalData.zone_code)})</td></tr>
+                <tr><th>المفتش</th><td>${esc(evalData.inspector_name)}</td><th>العميل</th><td>${esc(evalData.client_company_name)} — ${esc(evalData.client_rep_name)}</td></tr>
+                <tr><th>درجة الامتثال</th><td>%${esc(evalData.compliance_score)}</td><th>أعلى خطر / الحالة</th><td>${esc(evalData.max_single_risk)}/25 — ${esc(evalData.acceptance_status)}</td></tr>
+            </table>
+            <h3>التصاريح المطلوبة</h3>
+            <table><thead><tr><th>رقم التصريح</th><th>النوع</th><th>الحالة</th><th>الاشتراطات</th></tr></thead><tbody>${permitsHtml}</tbody></table>
+            <h3>المخاطر والإجراءات التصحيحية</h3>
+            ${actionsHtml}
+            <h3>سجل التفتيش الميداني الشامل لكافة بنود واشتراطات السلامة</h3>
+            ${inspectedHtml}
+            <table style="margin-top:16px;">
+                <tr><th style="width:50%;">توقيع المقاول (${esc(evalData.contractor_name)})</th><th style="width:50%;">توقيع العميل (${esc(evalData.client_rep_name)})</th></tr>
+                <tr><td style="text-align:center;">${cSig}</td><td style="text-align:center;">${clSig}</td></tr>
+            </table>
+        `;
+        window.print();
+    }
+
+    const origFetch = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = async function(url, options) {
+        const u = String(url || "");
+        const opts = options || {};
+        const method = (opts.method || "GET").toUpperCase();
+
+        if (u === "/api/questions") return makeJsonResponse(OFFLINE_DATA.questions);
+        if (u === "/api/permits") return makeJsonResponse(OFFLINE_DATA.permits);
+        if (u === "/api/enterprise/zones") return makeJsonResponse({ zones: OFFLINE_DATA.zones });
+        if (u === "/api/enterprise/workers") return makeJsonResponse({ workers: OFFLINE_DATA.workers });
+        if (u === "/api/enterprise/permits") return makeJsonResponse({ permits: loadStoredPermits() });
+
+        if (u === "/api/enterprise/permits/create" && method === "POST") {
+            const body = JSON.parse(opts.body || "{}");
+            const permits = loadStoredPermits();
+            const now = new Date();
+            const pType = body.permit_type || "GENERAL_PTW";
+            const pId = uuid4();
+            const pNum = (body.permit_number || "").trim() || `PTW-${pType.slice(0, 4).toUpperCase()}-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
+            const status = pType === "LOTO" ? "PENDING_LOTO" : "ACTIVE";
+            permits.unshift({
+                permit_id: pId,
+                permit_number: pNum,
+                permit_code: pNum,
+                permit_type: pType,
+                zone_code: body.zone_code || "ROOF-CHILLER-01",
+                status,
+                loto_locks: [],
+                created_at: now.toISOString(),
+            });
+            saveStoredPermits(permits.slice(0, 50));
+            return makeJsonResponse({ permit_id: pId, permit_number: pNum, permit_type: pType, status });
+        }
+
+        if (u === "/api/enterprise/loto/lock" && method === "POST") {
+            const body = JSON.parse(opts.body || "{}");
+            const permits = loadStoredPermits();
+            const target = permits.find(p => p.permit_id === body.permit_id);
+            if (!target) return makeJsonResponse({ detail: "التصريح غير موجود" }, 404);
+            target.status = "ACTIVE";
+            target.loto_locks = target.loto_locks || [];
+            target.loto_locks.push({
+                equipment_tag: body.equipment_tag,
+                padlock_serial: body.padlock_serial,
+                energy_type: body.energy_type || "ELECTRICAL",
+                locked_by: body.locked_by,
+                unlocked: false,
+            });
+            saveStoredPermits(permits);
+            return makeJsonResponse({ status: "ACTIVE", permit_id: target.permit_id });
+        }
+
+        if (u.startsWith("/api/enterprise/permits/") && u.endsWith("/close") && method === "POST") {
+            const pid = u.split("/")[4];
+            const body = JSON.parse(opts.body || "{}");
+            const permits = loadStoredPermits();
+            const target = permits.find(p => p.permit_id === pid);
+            if (!target) return makeJsonResponse({ closed: false, message: "التصريح غير موجود" });
+            const hasLocks = (target.loto_locks || []).some(l => !l.unlocked);
+            if (hasLocks && !body.unlock_all_loto) {
+                return makeJsonResponse({ closed: false, message: "❌ ممنوع إغلاق التصريح قبل فك أقفال LOTO المسجلة." });
+            }
+            (target.loto_locks || []).forEach(l => { l.unlocked = true; });
+            target.status = "CLOSED";
+            saveStoredPermits(permits);
+            return makeJsonResponse({ closed: true, message: "✅ تم إغلاق التصريح وفك أقفال LOTO." });
+        }
+
+        if (u === "/api/assessments" && method === "POST") {
+            const body = JSON.parse(opts.body || "{}");
+            return makeJsonResponse(evaluateOfflineAssessment(body));
+        }
+
+        if (u === "/api/assessments/export-pdf" && method === "POST") {
+            const body = JSON.parse(opts.body || "{}");
+            const evalData = window.__LAST_OFFLINE_EVAL__ || evaluateOfflineAssessment(body);
+            renderPrintableReport(evalData, body);
+            return makeJsonResponse({ ok: true });
+        }
+
+        if (origFetch) return origFetch(url, options);
+        return makeJsonResponse({ detail: "Offline mode" }, 404);
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const pdfBtn = document.getElementById("btn-download-pdf");
+        if (pdfBtn) {
+            pdfBtn.textContent = "حفظ / طباعة التقرير (PDF)";
+        }
+    });
+})();
+</script>
+
+<script>
+    // الحالة العامة للتطبيق
+    let questionBank = null;
+    let permitsBank = null;
+    let permitChecklistsState = {};
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let answersRecord = {};
+    let selectedPriority = "عاجل فوراً";
+    let latestAssessmentPayload = null;
+    let customStatus = "safe";
+    let customPriority = "عاجل فوراً";
+
+    // عناصر الواجهة
+    const screenSetup = document.getElementById('screen-setup');
+    const screenWizard = document.getElementById('screen-wizard');
+    const screenResult = document.getElementById('screen-result');
+
+    // تحميل الأسئلة، بنود التصاريح، المناطق الصناعية، وسجل العمال
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            questionBank = window.__OFFLINE_DATA__.questions;
+            permitsBank = window.__OFFLINE_DATA__.permits;
+            const zData = { zones: window.__OFFLINE_DATA__.zones };
+            const wData = { workers: window.__OFFLINE_DATA__.workers };
+
+            const zoneSel = document.getElementById('inp-zone');
+            if (zoneSel && zData.zones) {
+                zoneSel.innerHTML = '';
+                zData.zones.forEach(z => {
+                    const opt = document.createElement('option');
+                    opt.value = z.zone_code;
+                    opt.textContent = `${z.zone_code} — ${z.zone_name}${z.is_hazardous_area ? ' (ATEX)' : ''}`;
+                    zoneSel.appendChild(opt);
+                });
+            }
+
+            const workerSel = document.getElementById('inp-worker-badge');
+            if (workerSel && wData.workers) {
+                wData.workers.forEach(w => {
+                    const opt = document.createElement('option');
+                    opt.value = w.badge_qr_code;
+                    opt.textContent = `${w.badge_qr_code} — ${w.full_name} (${w.role})`;
+                    workerSel.appendChild(opt);
+                });
+            }
+
+            renderModuleSelectionCards();
+        } catch (e) {
+            console.error('فشل تحميل البيانات من الخادم:', e);
+        }
+    });
+
+    // --- إدارة سجل التصاريح النشطة وأقفال LOTO ---
+    const entPermitsModal = document.getElementById('enterprise-permits-modal');
+    document.getElementById('btn-open-ent-permits').addEventListener('click', async () => {
+        await loadEnterprisePermitsModal();
+        entPermitsModal.classList.add('active');
+    });
+    document.getElementById('btn-close-ent-permits').addEventListener('click', () => {
+        entPermitsModal.classList.remove('active');
+    });
+
+    document.getElementById('btn-create-manual-permit').addEventListener('click', async () => {
+        const pType = document.getElementById('new-permit-type').value;
+        const pHours = parseInt(document.getElementById('new-permit-hours').value, 10) || 8;
+        const pNum = document.getElementById('new-permit-number').value.trim() || null;
+        try {
+            const res = await fetch('/api/enterprise/permits/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    permit_type: pType,
+                    validity_hours: pHours,
+                    permit_number: pNum,
+                }),
+            });
+            if (!res.ok) throw new Error('فشل إنشاء التصريح');
+            document.getElementById('new-permit-number').value = '';
+            await loadEnterprisePermitsModal();
+        } catch (err) {
+            alert('تعذر إنشاء التصريح: ' + err.message);
+        }
+    });
+
+    async function loadEnterprisePermitsModal() {
+        const body = document.getElementById('ent-permits-body');
+        body.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px;">جاري تحميل التصاريح...</div>';
+        try {
+            const res = await fetch('/api/enterprise/permits');
+            const data = await res.json();
+            body.innerHTML = '';
+            if (!data.permits || data.permits.length === 0) {
+                body.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">لا توجد تصاريح مسجلة بعد. ابدأ فحصاً لإصدار تصريح جديد.</div>';
+                return;
+            }
+            data.permits.forEach(p => {
+                const card = document.createElement('div');
+                card.style.background = '#f8fafc';
+                card.style.border = `1px solid ${p.status === 'ACTIVE' ? '#22c55e' : (p.status === 'PENDING_LOTO' ? '#f59e0b' : '#475569')}`;
+                card.style.borderRadius = '10px';
+                card.style.padding = '10px';
+                card.style.marginBottom = '8px';
+
+                const top = document.createElement('div');
+                top.style.display = 'flex';
+                top.style.justifyContent = 'space-between';
+                top.style.fontWeight = '700';
+                top.style.fontSize = '0.82rem';
+                const numSpan = document.createElement('span');
+                numSpan.style.color = '#0f4c81';
+                numSpan.textContent = `${p.permit_number} (${p.permit_type})`;
+                const stSpan = document.createElement('span');
+                stSpan.style.color = p.status === 'ACTIVE' ? '#15803d' : (p.status === 'PENDING_LOTO' ? '#b45309' : '#64748b');
+                stSpan.textContent = p.status;
+                top.appendChild(numSpan);
+                top.appendChild(stSpan);
+
+                const meta = document.createElement('div');
+                meta.style.fontSize = '0.73rem';
+                meta.style.color = '#475569';
+                meta.style.margin = '4px 0';
+                meta.textContent = `المنطقة: ${p.zone_code || ''} | المنفذ: ${p.inspector_name || ''}`;
+
+                card.appendChild(top);
+                card.appendChild(meta);
+
+                if (p.loto_locks && p.loto_locks.length > 0) {
+                    const lkDiv = document.createElement('div');
+                    lkDiv.style.fontSize = '0.72rem';
+                    lkDiv.style.color = '#fde047';
+                    lkDiv.textContent = `أقفال LOTO المسجلة: ${p.loto_locks.map(l => `${l.padlock_serial_no} (${l.equipment_tag}${l.unlocked_at ? ' - مفكوك' : ' - مقفل'})`).join(' | ')}`;
+                    card.appendChild(lkDiv);
+                }
+
+                const actionsRow = document.createElement('div');
+                actionsRow.style.display = 'flex';
+                actionsRow.style.gap = '6px';
+                actionsRow.style.marginTop = '8px';
+
+                if (p.status === 'PENDING_LOTO') {
+                    const btnLock = document.createElement('button');
+                    btnLock.type = 'button';
+                    btnLock.textContent = 'تسجيل قفل LOTO وتفعيل';
+                    btnLock.style.cssText = 'flex:1;background:#b45309;color:#fff;border:none;border-radius:8px;padding:6px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+                    btnLock.onclick = async () => {
+                        const eq = prompt('رقم المعدة أو القاطع (Equipment Tag):', 'CHILLER-MCC-01');
+                        const pad = prompt('رقم القفل الفعلي (Padlock Serial):', 'PAD-104');
+                        if (!eq || !pad) return;
+                        await fetch('/api/enterprise/loto/lock', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ permit_id: p.permit_id, equipment_tag: eq, padlock_serial_no: pad })
+                        });
+                        await loadEnterprisePermitsModal();
+                    };
+                    actionsRow.appendChild(btnLock);
+                }
+
+                if (p.status === 'ACTIVE' || p.status === 'PENDING_LOTO' || p.status === 'PENDING_APPROVAL') {
+                    const btnClose = document.createElement('button');
+                    btnClose.type = 'button';
+                    btnClose.textContent = 'إغلاق التصريح';
+                    btnClose.style.cssText = 'flex:1;background:#475569;color:#ffffff;border:none;border-radius:8px;padding:6px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+                    btnClose.onclick = async () => {
+                        const r = await fetch(`/api/enterprise/permits/${p.permit_id}/close`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ closed_by: 'HSE Supervisor', unlock_all_loto: true })
+                        });
+                        if (!r.ok) {
+                            const err = await r.json();
+                            alert(err.detail);
+                        }
+                        await loadEnterprisePermitsModal();
+                    };
+                    actionsRow.appendChild(btnClose);
+                }
+
+                if (actionsRow.children.length > 0) card.appendChild(actionsRow);
+                body.appendChild(card);
+            });
+        } catch (e) {
+            body.innerHTML = `<div style="color:#f87171;padding:12px;">خطأ: ${e.message}</div>`;
+        }
+    }
+
+    function renderModuleSelectionCards() {
+        const container = document.getElementById('modules-list-container');
+        if (!container || !questionBank) return;
+
+        const moduleIcons = {
+            step_1_workers_entry: "🚶",
+            step_2_tools_materials_entry: "🚚",
+            step_3_chiller_welding: "🔥",
+            step_4_chiller_vibration_isolators: "⚙️",
+            step_5_chiller_vacuum_charging: "❄️",
+            step_6_bucket_elevator_installation: "🏗️",
+            step_7_piping_heights_crane_scaffold: "🪜",
+            step_8_painting_supports: "🎨",
+            step_9_housekeeping_demobilization: "🧹"
+        };
+
+        container.innerHTML = '';
+        questionBank.modules.forEach(m => {
+            const icon = moduleIcons[m.id] || "📋";
+            const card = document.createElement('label');
+            card.className = 'module-check-card';
+            card.id = `card-${m.id}`;
+            card.innerHTML = `
+                <input type="checkbox" class="mod-check" value="${m.id}" onchange="updateSelectedCount()">
+                <div class="info">
+                    <div class="m-title">
+                                                <span>${m.name}</span>
+                        <span style="font-size: 0.72rem; font-weight: normal; color: #94a3b8; margin-right: 6px;">(${m.questions.length} أسئلة)</span>
+                    </div>
+                    <div class="m-desc">${m.description}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const checked = document.querySelectorAll('.mod-check:checked');
+        const countSpan = document.getElementById('selected-modules-count');
+        if (countSpan) {
+            countSpan.textContent = `${checked.length} خطوات مختارة`;
+        }
+        const selectedVals = Array.from(checked).map(c => c.value);
+        document.querySelectorAll('.module-check-card').forEach(card => {
+            const inp = card.querySelector('input');
+            if (inp && inp.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+        });
+
+        // كاشف SIMOPS الحي على الشاشة الأولى
+        const simopsBanner = document.getElementById('simops-live-warning');
+        if (simopsBanner) {
+            const hasHot = selectedVals.includes('step_3_chiller_welding') || selectedVals.includes('step_6_bucket_elevator_installation');
+            const hasPaint = selectedVals.includes('step_8_painting_supports');
+            const hasCrane = selectedVals.includes('step_7_piping_heights_crane_scaffold');
+            const hasGround = selectedVals.includes('step_1_workers_entry') || selectedVals.includes('step_2_tools_materials_entry');
+
+            if (hasHot && hasPaint) {
+                simopsBanner.style.display = 'block';
+                simopsBanner.style.background = '#fef2f2';
+                simopsBanner.style.borderColor = '#ef4444';
+                simopsBanner.textContent = 'تحذير SIMOPS حرج: تم اختيار أعمال لحام/ساخنة مع أعمال دهانات ومذيبات في نفس الوقت! سيوقف النظام إصدار التصاريح تلقائياً (Hard Stop) ما لم يتم الفصل الزمني أو المكاني.';
+            } else if (hasCrane && hasGround) {
+                simopsBanner.style.display = 'block';
+                simopsBanner.style.background = '#422006';
+                simopsBanner.style.borderColor = '#f59e0b';
+                simopsBanner.textContent = 'تنبيه تداخل نطاق رأسي (SIMOPS): أعمال أوناش وارتفاعات متزامنة مع حركة أفراد/معدات؛ يلزم عزل المنطقة السفلية بالكامل.';
+            } else {
+                simopsBanner.style.display = 'none';
+            }
+        }
+    }
+
+    function applyPreset(presetName) {
+        const checks = document.querySelectorAll('.mod-check');
+        const targetMap = {
+            chiller: ['step_1_workers_entry', 'step_2_tools_materials_entry', 'step_3_chiller_welding', 'step_4_chiller_vibration_isolators', 'step_5_chiller_vacuum_charging', 'step_9_housekeeping_demobilization'],
+            erection: ['step_1_workers_entry', 'step_2_tools_materials_entry', 'step_6_bucket_elevator_installation', 'step_7_piping_heights_crane_scaffold', 'step_9_housekeeping_demobilization'],
+            painting: ['step_1_workers_entry', 'step_2_tools_materials_entry', 'step_8_painting_supports', 'step_9_housekeeping_demobilization'],
+            all: Array.from(checks).map(c => c.value),
+            none: []
+        };
+        const targets = targetMap[presetName] || [];
+        checks.forEach(c => {
+            c.checked = targets.includes(c.value);
+        });
+        updateSelectedCount();
+    }
+
+    // 1. بدء الفحص
+    document.getElementById('btn-start').addEventListener('click', () => {
+        if (!questionBank) {
+            alert('جاري تحميل بنك الأسئلة، يرجى المحاولة بعد لحظات...');
+            return;
+        }
+
+        const contractorName = document.getElementById('inp-contractor')?.value.trim() || "AEC Cooling";
+        const clientCompany = document.getElementById('inp-client-company').value.trim() || "الشركة المستضيفة / العميل";
+        const clientRep = document.getElementById('inp-client-rep').value.trim() || "مسؤول المنشأة / العميل";
+        const siteName = document.getElementById('inp-site').value.trim() || "محطة الشيلر المركزية";
+        const inspectorName = document.getElementById('inp-inspector').value.trim() || "مفتش السلامة الميداني";
+        const taskDesc = document.getElementById('inp-task').value.trim() || "صيانة وتغيير كباس الشيلر واللحام";
+
+        // حصر الموديلات المختارة ديناميكياً بدون فرض أي اختيار مسبق
+        const selectedModules = [];
+        document.querySelectorAll('.mod-check:checked').forEach(c => {
+            selectedModules.push(c.value);
+        });
+
+        if (selectedModules.length === 0) {
+            alert('يرجى تحديد نشاط واحد على الأقل من قائمة الأنشطة الميدانية لبدء الفحص.');
+            return;
+        }
+
+        // تجميع قائمة الأسئلة المستهدفة
+        activeQuestions = [];
+        questionBank.modules.forEach(m => {
+            if (selectedModules.includes(m.id)) {
+                m.questions.forEach(q => {
+                    activeQuestions.push({
+                        ...q,
+                        module_id: m.id,
+                        module_name: m.name
+                    });
+                });
+            }
+        });
+
+        const zoneCode = document.getElementById('inp-zone')?.value || "ROOF-CHILLER-01";
+        const workerBadge = document.getElementById('inp-worker-badge')?.value || null;
+        const requiredCert = document.getElementById('inp-required-cert')?.value || null;
+
+        currentIndex = 0;
+        answersRecord = {};
+        latestAssessmentPayload = {
+            zone_code: zoneCode,
+            worker_badge: workerBadge,
+            required_cert: requiredCert,
+            contractor_name: contractorName,
+            client_company_name: clientCompany,
+            client_rep_name: clientRep,
+            site_name: siteName,
+            inspector_name: inspectorName,
+            task_description: taskDesc,
+            selected_modules: selectedModules,
+            answers: [],
+            permit_checklists: [],
+            offline_created_at: new Date().toISOString(),
+            persist: true
+        };
+
+        // تهيئة حالة التصاريح المقترحة للعمل
+        initPermitChecklistsState(selectedModules);
+
+        // الانتقال لمعالج الأسئلة
+        screenSetup.classList.remove('active');
+        screenWizard.classList.add('active');
+        renderCurrentQuestion();
+    });
+
+    function initPermitChecklistsState(selectedModules) {
+        permitChecklistsState = {};
+        if (!permitsBank || !permitsBank.permits) return;
+
+        const autoSelectCodes = new Set(['GENERAL_PTW']);
+        if (selectedModules.includes('step_3_chiller_welding') || selectedModules.includes('step_6_bucket_elevator_installation')) {
+            autoSelectCodes.add('HOT_WORK');
+        }
+        if (selectedModules.includes('step_5_chiller_vacuum_charging')) {
+            autoSelectCodes.add('LOTO');
+        }
+        if (selectedModules.includes('step_4_chiller_vibration_isolators') || selectedModules.includes('step_6_bucket_elevator_installation') || selectedModules.includes('step_7_piping_heights_crane_scaffold')) {
+            autoSelectCodes.add('WORKING_AT_HEIGHT');
+        }
+        if (selectedModules.includes('step_8_painting_supports')) {
+            autoSelectCodes.add('CHEMICAL');
+        }
+
+        permitsBank.permits.forEach(p => {
+            permitChecklistsState[p.permit_code] = {
+                selected: autoSelectCodes.has(p.permit_code),
+                items: {}
+            };
+        });
+        updatePermitsButtonBadge();
+    }
+
+    function updatePermitsButtonBadge() {
+        const badge = document.getElementById('permits-btn-badge');
+        if (!badge) return;
+        const selectedCount = Object.values(permitChecklistsState).filter(s => s.selected).length;
+        badge.textContent = `${selectedCount} مختارة`;
+    }
+
+    // 2. عرض السؤال الحالي
+    function renderCurrentQuestion() {
+        const q = activeQuestions[currentIndex];
+        const total = activeQuestions.length;
+
+        // تحديث شريط التقدم
+        const progressPct = ((currentIndex + 1) / total) * 100;
+        document.getElementById('wizard-progress').style.width = `${progressPct}%`;
+        document.getElementById('wizard-step-label').textContent = `سؤال ${currentIndex + 1} من ${total}`;
+        document.getElementById('wizard-module-name').textContent = q.module_name || "بند مخصص";
+        document.getElementById('q-category').textContent = q.category || "سلامة";
+        document.getElementById('q-text').textContent = q.text;
+        document.getElementById('q-id-tag').textContent = `#${q.id}`;
+
+        // تمييز زرار التصاريح تلقائياً عند الوصول لسؤال يخص التصاريح!
+        const permitsBtn = document.getElementById('btn-open-permits-modal');
+        const permitsLbl = document.getElementById('permits-btn-label');
+        const isPermitQuestion = (q.text || '').includes('تصريح') || (q.text || '').includes('تصاريح') || (q.category || '').includes('تصاريح');
+        if (permitsBtn && permitsLbl) {
+            if (isPermitQuestion) {
+                permitsBtn.style.background = '#0369a1';
+                permitsBtn.style.borderColor = '#0f4c81';
+                permitsBtn.style.boxShadow = '0 0 12px rgba(56, 189, 248, 0.5)';
+                permitsLbl.textContent = 'اختر التصاريح المطلوبة وراجع بنودها';
+            } else {
+                permitsBtn.style.background = '#eff6ff';
+                permitsBtn.style.borderColor = '#3b82f6';
+                permitsBtn.style.boxShadow = 'none';
+                permitsLbl.textContent = 'بنود تصاريح العمل';
+            }
+        }
+        updatePermitsButtonBadge();
+
+        // إخفاء صندوق الخطر وإعادة ضبطه
+        closeHazardBox();
+
+        // زر السابق
+        const prevBtn = document.getElementById('btn-prev');
+        if (prevBtn) {
+            prevBtn.style.visibility = currentIndex > 0 ? 'visible' : 'hidden';
+        }
+    }
+
+    // --- إدارة نافذة تصاريح العمل وبنودها ---
+    const permitsModal = document.getElementById('permits-modal');
+    document.getElementById('btn-open-permits-modal').addEventListener('click', () => {
+        renderPermitsModalBody();
+        permitsModal.classList.add('active');
+    });
+
+    document.getElementById('btn-close-permits-modal').addEventListener('click', () => {
+        permitsModal.classList.remove('active');
+    });
+
+    document.getElementById('btn-save-permits').addEventListener('click', () => {
+        updatePermitsButtonBadge();
+        saveOfflineDraft();
+        permitsModal.classList.remove('active');
+    });
+
+    function renderPermitsModalBody() {
+        const body = document.getElementById('permits-modal-body');
+        if (!body || !permitsBank || !permitsBank.permits) return;
+        body.innerHTML = '';
+
+        permitsBank.permits.forEach(p => {
+            const pState = permitChecklistsState[p.permit_code] || { selected: false, items: {} };
+            const wrap = document.createElement('div');
+            wrap.style.background = '#f8fafc';
+            wrap.style.border = `1px solid ${pState.selected ? '#0f4c81' : '#cbd5e1'}`;
+            wrap.style.borderRadius = '12px';
+            wrap.style.padding = '10px';
+            wrap.style.marginBottom = '10px';
+
+            const headerLbl = document.createElement('label');
+            headerLbl.style.display = 'flex';
+            headerLbl.style.alignItems = 'center';
+            headerLbl.style.gap = '10px';
+            headerLbl.style.cursor = 'pointer';
+            headerLbl.style.fontWeight = '700';
+            headerLbl.style.fontSize = '0.88rem';
+            headerLbl.style.color = '#f8fafc';
+
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = pState.selected;
+            chk.style.width = '18px';
+            chk.style.height = '18px';
+            chk.onchange = () => {
+                permitChecklistsState[p.permit_code].selected = chk.checked;
+                renderPermitsModalBody();
+            };
+
+            const titleSpan = document.createElement('span');
+            const uncheckedCnt = p.items.filter(it => !pState.items[it.id]).length;
+            titleSpan.textContent = pState.selected && uncheckedCnt > 0
+                ? `${p.permit_name} (${uncheckedCnt} غير معلّم)`
+                : `${p.permit_name}`;
+
+            headerLbl.appendChild(chk);
+            headerLbl.appendChild(titleSpan);
+            wrap.appendChild(headerLbl);
+
+            if (pState.selected) {
+                const itemsBox = document.createElement('div');
+                itemsBox.style.marginTop = '10px';
+                itemsBox.style.paddingTop = '8px';
+                itemsBox.style.borderTop = '1px solid #cbd5e1';
+
+                p.items.forEach((it, idx) => {
+                    const currentVal = pState.items[it.id] || '';
+                    const itemRow = document.createElement('div');
+                    itemRow.style.marginBottom = '8px';
+                    itemRow.style.padding = '6px 8px';
+                    itemRow.style.background = '#ffffff';
+                    itemRow.style.borderRadius = '8px';
+
+                    const itemTxt = document.createElement('div');
+                    itemTxt.style.fontSize = '0.78rem';
+                    itemTxt.style.color = '#e2e8f0';
+                    itemTxt.style.marginBottom = '6px';
+                    itemTxt.textContent = `${idx + 1}. ${it.text}`;
+
+                    const btnsRow = document.createElement('div');
+                    btnsRow.style.display = 'flex';
+                    btnsRow.style.gap = '6px';
+
+                    [
+                        { val: 'safe', lbl: 'مستوفٍ', bg: '#dcfce7', border: '#16a34a' },
+                        { val: 'hazard', lbl: 'غير مستوفٍ', bg: '#fee2e2', border: '#dc2626' },
+                        { val: 'na', lbl: 'لا ينطبق', bg: '#e2e8f0', border: '#64748b' }
+                    ].forEach(opt => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = opt.lbl;
+                        const isAct = currentVal === opt.val;
+                        b.style.flex = '1';
+                        b.style.padding = '5px 4px';
+                        b.style.fontSize = '0.72rem';
+                        b.style.fontWeight = '700';
+                        b.style.borderRadius = '6px';
+                        b.style.cursor = 'pointer';
+                        b.style.border = `1px solid ${isAct ? opt.border : '#cbd5e1'}`;
+                        b.style.background = isAct ? opt.bg : '#f8fafc';
+                        b.style.color = isAct ? '#0f172a' : '#475569';
+                        b.onclick = () => {
+                            permitChecklistsState[p.permit_code].items[it.id] = opt.val;
+                            renderPermitsModalBody();
+                        };
+                        btnsRow.appendChild(b);
+                    });
+
+                    itemRow.appendChild(itemTxt);
+                    itemRow.appendChild(btnsRow);
+                    itemsBox.appendChild(itemRow);
+                });
+
+                wrap.appendChild(itemsBox);
+            }
+
+            body.appendChild(wrap);
+        });
+    }
+
+    // إدارة الإجابات
+    document.getElementById('btn-safe').addEventListener('click', () => {
+        saveAnswer("safe");
+        nextQuestion();
+    });
+
+    document.getElementById('btn-na').addEventListener('click', () => {
+        saveAnswer("na");
+        nextQuestion();
+    });
+
+    document.getElementById('btn-hazard').addEventListener('click', () => {
+        const q = activeQuestions[currentIndex];
+        document.getElementById('inp-custom-action').value = q.default_action || "";
+        selectedPriority = q.priority || "عاجل فوراً";
+        updatePriorityPills();
+        document.getElementById('hazard-box').classList.add('open');
+        document.getElementById('answers-panel').style.opacity = "0.5";
+    });
+
+    document.getElementById('pill-urgent').addEventListener('click', () => {
+        selectedPriority = "عاجل فوراً";
+        updatePriorityPills();
+    });
+
+    document.getElementById('pill-day24').addEventListener('click', () => {
+        selectedPriority = "خلال 24 ساعة";
+        updatePriorityPills();
+    });
+
+    function updatePriorityPills() {
+        const u = document.getElementById('pill-urgent');
+        const d = document.getElementById('pill-day24');
+        if (selectedPriority === "عاجل فوراً") {
+            u.classList.add('active');
+            d.classList.remove('active');
+        } else {
+            d.classList.add('active');
+            u.classList.remove('active');
+        }
+    }
+
+    document.getElementById('btn-confirm-hazard').addEventListener('click', () => {
+        const customAction = document.getElementById('inp-custom-action').value.trim();
+        saveAnswer("hazard", customAction, selectedPriority);
+        nextQuestion();
+    });
+
+    function saveAnswer(status, action = null, priority = null) {
+        const q = activeQuestions[currentIndex];
+        answersRecord[q.id] = {
+            question_id: q.id,
+            question_text: q.text,
+            module_name: q.module_name || "بند إضافي",
+            category: q.category || "ملاحظات ميدانية خاصة",
+            status: status,
+            action: action,
+            priority: priority
+        };
+        saveOfflineDraft();
+    }
+
+    function closeHazardBox() {
+        document.getElementById('hazard-box').classList.remove('open');
+        document.getElementById('answers-panel').style.opacity = "1";
+    }
+
+    function nextQuestion() {
+        if (currentIndex < activeQuestions.length - 1) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            finishAssessment();
+        }
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+        }
+    });
+
+    // 3. إدارة النافذة المنبثقة للبند المخصص
+    const customModal = document.getElementById('custom-modal');
+    document.getElementById('btn-open-custom-modal').addEventListener('click', () => {
+        document.getElementById('inp-c-text').value = '';
+        document.getElementById('inp-c-action').value = '';
+        customStatus = "safe";
+        customPriority = "عاجل فوراً";
+        document.getElementById('btn-c-safe').className = 'c-status-btn active safe';
+        document.getElementById('btn-c-hazard').className = 'c-status-btn hazard';
+        document.getElementById('c-hazard-details').style.display = 'none';
+        customModal.classList.add('active');
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+        customModal.classList.remove('active');
+    });
+
+    document.getElementById('btn-c-safe').addEventListener('click', () => {
+        customStatus = "safe";
+        document.getElementById('btn-c-safe').className = 'c-status-btn active safe';
+        document.getElementById('btn-c-hazard').className = 'c-status-btn hazard';
+        document.getElementById('c-hazard-details').style.display = 'none';
+    });
+
+    document.getElementById('btn-c-hazard').addEventListener('click', () => {
+        customStatus = "hazard";
+        document.getElementById('btn-c-hazard').className = 'c-status-btn active hazard';
+        document.getElementById('btn-c-safe').className = 'c-status-btn safe';
+        document.getElementById('c-hazard-details').style.display = 'block';
+    });
+
+    document.getElementById('pill-c-urgent').addEventListener('click', () => {
+        customPriority = "عاجل فوراً";
+        document.getElementById('pill-c-urgent').classList.add('active');
+        document.getElementById('pill-c-day24').classList.remove('active');
+    });
+
+    document.getElementById('pill-c-day24').addEventListener('click', () => {
+        customPriority = "خلال 24 ساعة";
+        document.getElementById('pill-c-day24').classList.add('active');
+        document.getElementById('pill-c-urgent').classList.remove('active');
+    });
+
+    document.getElementById('btn-save-custom').addEventListener('click', () => {
+        const text = document.getElementById('inp-c-text').value.trim();
+        if (!text) {
+            alert('يرجى كتابة نص بند الفحص أو الملاحظة أولاً.');
+            return;
+        }
+
+        const modName = document.getElementById('inp-c-module').value.trim() || "ملاحظات ميدانية خاصة";
+        let action = null;
+        let prio = null;
+
+        if (customStatus === "hazard") {
+            action = document.getElementById('inp-c-action').value.trim() || "معالجة الملاحظة فوراً وتأمين الموقع";
+            prio = customPriority;
+        }
+
+        const customId = `custom_${Date.now()}`;
+        const newQuestion = {
+            id: customId,
+            module_id: "custom",
+            module_name: modName,
+            category: "ملاحظة ميدانية خاصة",
+            text: text,
+            is_custom: true
+        };
+
+        // إدراج البند الجديد في قائمة الأسئلة
+        activeQuestions.push(newQuestion);
+        
+        // تسجيل إجابته مباشرة
+        answersRecord[customId] = {
+            question_id: customId,
+            question_text: text,
+            module_name: modName,
+            category: "ملاحظة ميدانية خاصة",
+            status: customStatus,
+            action: action,
+            priority: prio
+        };
+
+        customModal.classList.remove('active');
+        alert('تم إدراج بند الفحص في سجل التفتيش.');
+        
+        // تحديث شريط التقدم والعداد
+        const total = activeQuestions.length;
+        document.getElementById('wizard-step-label').textContent = `سؤال ${currentIndex + 1} من ${total}`;
+        const progressPct = ((currentIndex + 1) / total) * 100;
+        document.getElementById('wizard-progress').style.width = `${progressPct}%`;
+    });
+
+    // 4. إنهاء الفحص وعرض النتائج
+    async function finishAssessment() {
+        latestAssessmentPayload.answers = Object.values(answersRecord);
+
+        // تجميع بنود التصاريح المختارة والمعلّمة
+        const pcPayload = [];
+        if (permitsBank && permitsBank.permits) {
+            permitsBank.permits.forEach(p => {
+                const st = permitChecklistsState[p.permit_code];
+                if (st && st.selected) {
+                    pcPayload.push({
+                        permit_code: p.permit_code,
+                        permit_name: p.permit_name,
+                        items: p.items.map(it => ({
+                            id: it.id,
+                            text: it.text,
+                            status: (st.items && st.items[it.id]) ? st.items[it.id] : 'unchecked'
+                        }))
+                    });
+                }
+            });
+        }
+        latestAssessmentPayload.permit_checklists = pcPayload;
+
+        try {
+            const res = await fetch('/api/assessments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(latestAssessmentPayload)
+            });
+            const evalData = await res.json();
+
+            // ملء شاشة النتائج
+            const scoreCard = document.getElementById('result-score-card');
+            const scoreNum = document.getElementById('res-score-num');
+            const scoreStatus = document.getElementById('res-score-status');
+
+            scoreNum.textContent = `%${evalData.compliance_score}`;
+            scoreStatus.textContent = evalData.acceptance_status || evalData.overall_status;
+            document.getElementById('res-acceptance-note').textContent = evalData.acceptance_note || '';
+            document.getElementById('res-total').textContent = evalData.total_evaluated;
+            document.getElementById('res-safe').textContent = evalData.safe_count;
+            document.getElementById('res-hazards').textContent = evalData.hazard_count;
+
+            const ptsActualEl = document.getElementById('res-pts-actual');
+            const ptsAccEl = document.getElementById('res-pts-acceptable');
+            const ptsMaxEl = document.getElementById('res-pts-max');
+            ptsActualEl.textContent = evalData.total_actual_risk_points ?? 0;
+            ptsAccEl.textContent = evalData.acceptable_max_points ?? 0;
+            ptsMaxEl.textContent = `${evalData.max_single_risk ?? 0}/25`;
+
+            const isRejected = (evalData.acceptance_status || '').includes('غير مقبول') || evalData.compliance_score < 70;
+            const isConditional = (evalData.acceptance_status || '').includes('بشروط') || evalData.compliance_score < 90;
+
+            if (!isRejected && !isConditional) {
+                scoreCard.style.borderColor = "#22c55e";
+                scoreNum.style.color = "#22c55e";
+                ptsActualEl.style.color = "#22c55e";
+                ptsMaxEl.style.color = "#22c55e";
+            } else if (!isRejected) {
+                scoreCard.style.borderColor = "#f59e0b";
+                scoreNum.style.color = "#f59e0b";
+                ptsActualEl.style.color = "#f59e0b";
+                ptsMaxEl.style.color = "#f59e0b";
+            } else {
+                scoreCard.style.borderColor = "#ef4444";
+                scoreNum.style.color = "#ef4444";
+                ptsActualEl.style.color = "#ef4444";
+                ptsMaxEl.style.color = "#ef4444";
+            }
+
+            // قائمة الإجراءات
+            const listEl = document.getElementById('actions-list-container');
+            listEl.innerHTML = '';
+            if (evalData.action_items.length === 0) {
+                listEl.innerHTML = '<div style="color: #15803d; text-align: center; padding: 15px; font-weight: 700;">كافة اشتراطات السلامة مستوفاة ونقاط الخطر ضمن الحد المقبول.</div>';
+            } else {
+                evalData.action_items.forEach((item, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'action-item-card';
+
+                    const topDiv = document.createElement('div');
+                    topDiv.className = 'act-top';
+
+                    const modSpan = document.createElement('span');
+                    modSpan.style.color = '#0f4c81';
+                    modSpan.style.fontWeight = '700';
+                    modSpan.textContent = item.module_name;
+
+                    const prioSpan = document.createElement('span');
+                    prioSpan.style.color = item.priority.includes('عاجل') ? '#ef4444' : '#f59e0b';
+                    prioSpan.style.fontWeight = '700';
+                    const rScore = item.risk_score ? ` (درجة الخطر: ${item.risk_score})` : '';
+                    prioSpan.textContent = `${item.priority}${rScore}`;
+
+                    topDiv.appendChild(modSpan);
+                    topDiv.appendChild(prioSpan);
+
+                    const actDiv = document.createElement('div');
+                    actDiv.className = 'act-text';
+                    actDiv.textContent = `${idx + 1}. ${item.action}`;
+
+                    const hazDiv = document.createElement('div');
+                    hazDiv.className = 'hazard-text';
+                    hazDiv.textContent = `الخطر: ${item.hazard_desc}`;
+
+                    card.appendChild(topDiv);
+                    card.appendChild(actDiv);
+                    card.appendChild(hazDiv);
+                    listEl.appendChild(card);
+                });
+            }
+
+            // عرض تنبيهات SIMOPS في شاشة النتائج
+            const simopsResBox = document.getElementById('simops-result-box');
+            simopsResBox.innerHTML = '';
+            if (evalData.simops_conflicts && evalData.simops_conflicts.length > 0) {
+                simopsResBox.style.display = 'block';
+                evalData.simops_conflicts.forEach(c => {
+                    const div = document.createElement('div');
+                    const isCrit = c.severity === 'CRITICAL';
+                    div.style.background = isCrit ? '#fef2f2' : '#fffbeb';
+                    div.style.border = `1px solid ${isCrit ? '#ef4444' : '#f59e0b'}`;
+                    div.style.borderRadius = '10px';
+                    div.style.padding = '8px 10px';
+                    div.style.marginBottom = '6px';
+                    div.style.fontSize = '0.78rem';
+                    div.style.color = isCrit ? '#991b1b' : '#92400e';
+                    div.textContent = `${c.title}: ${c.description}`;
+                    simopsResBox.appendChild(div);
+                });
+            } else {
+                simopsResBox.style.display = 'none';
+            }
+
+            // عرض تصاريح العمل المرتبطة آلياً (Auto-PTW)
+            const ptwListEl = document.getElementById('ptw-list-container');
+            ptwListEl.innerHTML = '';
+            (evalData.permits_required || []).forEach(p => {
+                const pCard = document.createElement('div');
+                pCard.style.background = '#f8fafc';
+                pCard.style.border = `1px solid ${p.is_blocked ? '#dc2626' : '#16a34a'}`;
+                pCard.style.borderRadius = '10px';
+                pCard.style.padding = '8px 10px';
+                pCard.style.marginBottom = '6px';
+
+                const rowTop = document.createElement('div');
+                rowTop.style.display = 'flex';
+                rowTop.style.justifyContent = 'space-between';
+                rowTop.style.fontSize = '0.8rem';
+                rowTop.style.fontWeight = '700';
+
+                const pTitle = document.createElement('span');
+                pTitle.style.color = '#f8fafc';
+                pTitle.textContent = `${p.permit_name} (${p.permit_id})`;
+
+                const pStatus = document.createElement('span');
+                pStatus.style.color = p.is_blocked ? '#b91c1c' : '#15803d';
+                pStatus.textContent = p.status;
+
+                rowTop.appendChild(pTitle);
+                rowTop.appendChild(pStatus);
+
+                const pCond = document.createElement('div');
+                pCond.style.fontSize = '0.73rem';
+                pCond.style.color = '#94a3b8';
+                pCond.style.marginTop = '3px';
+                pCond.textContent = p.conditions;
+
+                pCard.appendChild(rowTop);
+                pCard.appendChild(pCond);
+                ptwListEl.appendChild(pCard);
+            });
+
+            // عرض كافة بنود التفتيش الشاملة
+            renderAllInspectedChecklist(evalData.all_inspected_items || []);
+
+            clearOfflineDraft();
+            screenWizard.classList.remove('active');
+            screenResult.classList.add('active');
+            initSignaturePads();
+
+        } catch (e) {
+            saveOfflineDraft();
+            alert('تعذر الاتصال بالخادم — تم حفظ الفحص محلياً (Offline Draft) ويمكنك إرساله عند عودة الشبكة: ' + e.message);
+        }
+    }
+
+    // --- سجل التفتيش الميداني الشامل لكافة بنود واشتراطات السلامة (Safe DOM Construction - XSS Protected) ---
+    function renderAllInspectedChecklist(items) {
+        const container = document.getElementById('all-inspected-container');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!items || items.length === 0) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.style.cssText = 'padding: 10px; text-align: center; color: #64748b; font-size: 0.8rem;';
+            emptyDiv.textContent = 'لا توجد بنود مفحوصة';
+            container.appendChild(emptyDiv);
+            return;
+        }
+
+        const table = document.createElement('table');
+        table.style.cssText = 'width: 100%; border-collapse: collapse; font-size: 0.75rem; text-align: right;';
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        headerRow.style.cssText = 'background: #f1f5f9; color: #0f2942; border-bottom: 2px solid #cbd5e1;';
+
+        const headers = [
+            { text: 'م', width: '30px', align: 'center' },
+            { text: 'المحور', width: '85px', align: 'right' },
+            { text: 'بند الفحص', width: '', align: 'right' },
+            { text: 'نتيجة الفحص', width: '85px', align: 'center' },
+            { text: 'الدرجة', width: '45px', align: 'center' },
+            { text: 'الإجراء', width: '', align: 'right' }
+        ];
+
+        headers.forEach(h => {
+            const th = document.createElement('th');
+            th.style.padding = '6px 8px';
+            if (h.width) th.style.width = h.width;
+            th.style.textAlign = h.align;
+            th.textContent = h.text;
+            headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        items.forEach((item, idx) => {
+            const statusColor = item.status === 'safe' ? '#15803d' : (item.status === 'hazard' ? '#b91c1c' : '#64748b');
+            const statusBg = item.status === 'safe' ? '#f0fdf4' : (item.status === 'hazard' ? '#fef2f2' : '#f8fafc');
+            const statusText = item.status_label || (item.status === 'safe' ? 'مستوفٍ وآمن ✅' : (item.status === 'hazard' ? 'يوجد خطر ⚠️' : 'لا ينطبق ⚪'));
+            const score = item.actual_score !== undefined ? item.actual_score : (item.status === 'safe' ? 0 : (item.risk_score || 0));
+            const actionText = item.action || (item.status === 'safe' ? 'مستوفٍ' : (item.status === 'na' ? 'غير مطلوب' : '-'));
+            const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+
+            const tr = document.createElement('tr');
+            tr.style.cssText = `background: ${rowBg}; border-bottom: 1px solid #e2e8f0;`;
+
+            // 1. الرقم التسلسلي
+            const tdIdx = document.createElement('td');
+            tdIdx.style.cssText = 'padding: 6px 8px; text-align: center; font-weight: 700;';
+            tdIdx.textContent = String(idx + 1);
+            tr.appendChild(tdIdx);
+
+            // 2. المحور
+            const tdMod = document.createElement('td');
+            tdMod.style.cssText = 'padding: 6px 8px; color: #0f4c81; font-weight: 600;';
+            tdMod.textContent = item.module_name || '-';
+            tr.appendChild(tdMod);
+
+            // 3. بند الفحص
+            const tdQ = document.createElement('td');
+            tdQ.style.cssText = 'padding: 6px 8px;';
+            tdQ.textContent = item.question_text || '-';
+            tr.appendChild(tdQ);
+
+            // 4. نتيجة الفحص
+            const tdStatus = document.createElement('td');
+            tdStatus.style.cssText = 'padding: 6px 8px; text-align: center;';
+            const badge = document.createElement('span');
+            badge.style.cssText = `display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 0.7rem; color: ${statusColor}; background: ${statusBg};`;
+            badge.textContent = statusText;
+            tdStatus.appendChild(badge);
+            tr.appendChild(tdStatus);
+
+            // 5. الدرجة
+            const tdScore = document.createElement('td');
+            tdScore.style.cssText = 'padding: 6px 8px; text-align: center; font-weight: 700;';
+            tdScore.textContent = String(score);
+            tr.appendChild(tdScore);
+
+            // 6. الإجراء التصحيحي
+            const tdAct = document.createElement('td');
+            tdAct.style.cssText = 'padding: 6px 8px; font-size: 0.72rem; color: #334155;';
+            tdAct.textContent = actionText;
+            tr.appendChild(tdAct);
+
+            tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        container.appendChild(table);
+    }
+
+    // --- لوحات التوقيع الإلكتروني بدعم Pointer Events و Canvas Mirroring ---
+    const sigState = { contractor: { drawn: false }, client: { drawn: false } };
+
+    function syncSignatureImages() {
+        const contractorCanvas = document.getElementById('sig-contractor-canvas');
+        const clientCanvas = document.getElementById('sig-client-canvas');
+        const contractorImg = document.getElementById('sig-contractor-img');
+        const clientImg = document.getElementById('sig-client-img');
+
+        if (contractorCanvas && contractorImg) {
+            if (sigState.contractor.drawn) {
+                contractorImg.src = contractorCanvas.toDataURL('image/png');
+            } else {
+                contractorImg.removeAttribute('src');
+            }
+        }
+        if (clientCanvas && clientImg) {
+            if (sigState.client.drawn) {
+                clientImg.src = clientCanvas.toDataURL('image/png');
+            } else {
+                clientImg.removeAttribute('src');
+            }
+        }
+    }
+    window.addEventListener('beforeprint', syncSignatureImages);
+
+    function initSignaturePad(canvasId, key) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || canvas.dataset.inited) return;
+        canvas.dataset.inited = "1";
+        const ctx = canvas.getContext('2d');
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        let drawing = false;
+
+        const getPos = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.clientX !== undefined ? e.clientX : (e.touches ? e.touches[0].clientX : 0);
+            const clientY = e.clientY !== undefined ? e.clientY : (e.touches ? e.touches[0].clientY : 0);
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        };
+
+        const start = (e) => {
+            e.preventDefault();
+            drawing = true;
+            sigState[key].drawn = true;
+            if (e.pointerId && canvas.setPointerCapture) {
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        };
+        const move = (e) => {
+            if (!drawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        };
+        const end = (e) => {
+            if (!drawing) return;
+            drawing = false;
+            if (e && e.pointerId && canvas.releasePointerCapture) {
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+            syncSignatureImages();
+        };
+
+        // Modern Pointer Events (Stylus, Apple Pencil, Touch, Mouse)
+        canvas.addEventListener('pointerdown', start);
+        canvas.addEventListener('pointermove', move);
+        canvas.addEventListener('pointerup', end);
+        canvas.addEventListener('pointercancel', end);
+
+        // Fallback Touch / Mouse Events
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', end);
+    }
+
+    function initSignaturePads() {
+        initSignaturePad('sig-contractor-canvas', 'contractor');
+        initSignaturePad('sig-client-canvas', 'client');
+    }
+
+    function clearSignature(key) {
+        const canvasId = key === 'contractor' ? 'sig-contractor-canvas' : 'sig-client-canvas';
+        const imgId = key === 'contractor' ? 'sig-contractor-img' : 'sig-client-img';
+        const canvas = document.getElementById(canvasId);
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            sigState[key].drawn = false;
+        }
+        const img = document.getElementById(imgId);
+        if (img) {
+            img.removeAttribute('src');
+        }
+    }
+
+    function getSignatureDataUrl(key) {
+        if (!sigState[key].drawn) return null;
+        const canvasId = key === 'contractor' ? 'sig-contractor-canvas' : 'sig-client-canvas';
+        const canvas = document.getElementById(canvasId);
+        return canvas ? canvas.toDataURL('image/png') : null;
+    }
+
+    // --- الحفظ المحلي بدون إنترنت (Offline LocalStorage Draft) ---
+    const DRAFT_KEY = 'ace_cooling_jsa_offline_draft_v1';
+    function saveOfflineDraft() {
+        try {
+            if (!latestAssessmentPayload) return;
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                payload: latestAssessmentPayload,
+                activeQuestions: activeQuestions,
+                currentIndex: currentIndex,
+                answersRecord: answersRecord,
+                savedAt: new Date().toISOString()
+            }));
+        } catch (_) {}
+    }
+
+    function clearOfflineDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    }
+
+    function checkOfflineDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            const btn = document.getElementById('btn-resume-draft');
+            if (raw && btn) {
+                btn.style.display = 'block';
+                btn.onclick = () => {
+                    const draft = JSON.parse(raw);
+                    latestAssessmentPayload = draft.payload;
+                    activeQuestions = draft.activeQuestions || [];
+                    currentIndex = draft.currentIndex || 0;
+                    answersRecord = draft.answersRecord || {};
+                    if (activeQuestions.length > 0) {
+                        screenSetup.classList.remove('active');
+                        screenWizard.classList.add('active');
+                        renderCurrentQuestion();
+                    }
+                };
+            }
+        } catch (_) {}
+    }
+    window.addEventListener('DOMContentLoaded', checkOfflineDraft);
+
+    // طباعة التقرير الميداني
+    const btnPrintReport = document.getElementById('btn-print-report');
+    if (btnPrintReport) {
+        btnPrintReport.addEventListener('click', () => {
+            syncSignatureImages();
+            window.print();
+        });
+    }
+
+    // 5. تصدير وتحميل PDF
+    document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-download-pdf');
+        btn.disabled = true;
+        btn.innerHTML = '<span>جاري إنشاء التقرير...</span><span>⏳</span>';
+
+        try {
+            latestAssessmentPayload.contractor_signature = getSignatureDataUrl('contractor');
+            latestAssessmentPayload.client_signature = getSignatureDataUrl('client');
+
+            const res = await fetch('/api/assessments/export-pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(latestAssessmentPayload)
+            });
+
+            if (!res.ok) throw new Error('فشل توليد التقرير');
+
+            if (window.__PRJ29_OFFLINE__) {
+                return;
+            }
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AEC_Cooling_Report_${new Date().toISOString().slice(0, 10)}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (e) {
+            alert('حدث خطأ أثناء تحميل ملف الـ PDF: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<span>تحميل التقرير (PDF)</span>';
+        }
+    });
+
+    // 6. إعادة الفحص
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        clearSignature('contractor');
+        clearSignature('client');
+        clearOfflineDraft();
+        screenResult.classList.remove('active');
+        screenSetup.classList.add('active');
+    });
+
+    // تسجيل Service Worker للعمل أوفلاين كـ PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+</script>
+
+</body>
+</html>
