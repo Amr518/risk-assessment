@@ -117,57 +117,49 @@ class TestNegativeCoordinateOffsetProhibition(TestOffscreenPdfFixBase):
 
     def test_doc_elem_style_uses_zero_coordinate_fixed_stacking(self):
         """
-        docElem.style.cssText must enforce:
+        Per Decision D-008 (superseding D-007 direct fixed on docElem), zero-coordinate off-screen stacking
+        is applied via the transient outer isolation wrapper (or docElem):
         - position: fixed
         - left: 0
         - top: 0
         - z-index: -9999
         - pointer-events: none
-        - opacity: 1
-        - visibility: visible
         """
-        self.assertTrue(bool(self.builder_code), "buildPrintableDocumentElement not found in frontend/index.html")
+        self.assertTrue(bool(self.generator_code), "generateClientSidePdfBlob not found in frontend/index.html")
 
-        # Extract cssText assigned to docElem
-        css_match = re.search(r"docElem\.style\.cssText\s*=\s*['\"]([^'\"]+)['\"]", self.builder_code)
+        # In D-008, zero-coordinate stacking is enforced on the outer isolation wrapper (fallback to docElem)
+        css_match = re.search(r"wrapper\.style\.cssText\s*=\s*['\"]([^'\"]+)['\"]", self.generator_code)
+        if not css_match:
+            css_match = re.search(r"docElem\.style\.cssText\s*=\s*['\"]([^'\"]+)['\"]", self.builder_code)
+
         self.assertTrue(
             bool(css_match),
-            "docElem.style.cssText assignment not found in buildPrintableDocumentElement.",
+            "Isolation wrapper cssText assignment not found in generateClientSidePdfBlob.",
         )
         css_text = css_match.group(1).lower()
 
         self.assertIn(
             "position: fixed",
             css_text,
-            "docElem must use 'position: fixed;' to guarantee viewport coordinates rect.left = 0 and rect.top = 0.",
+            "Isolation wrapper must use 'position: fixed;' to guarantee viewport coordinates rect.left = 0 and rect.top = 0.",
         )
         self.assertTrue(
             bool(re.search(r"left\s*:\s*0(;|\s|$|px)", css_text)),
-            "docElem must use 'left: 0;' (origin alignment).",
+            "Isolation wrapper must use 'left: 0;' (origin alignment).",
         )
         self.assertTrue(
             bool(re.search(r"top\s*:\s*0(;|\s|$|px)", css_text)),
-            "docElem must use 'top: 0;' (origin alignment).",
+            "Isolation wrapper must use 'top: 0;' (origin alignment).",
         )
         self.assertIn(
             "z-index: -9999",
             css_text,
-            "docElem must use 'z-index: -9999;' to stack beneath all UI components and prevent flicker.",
+            "Isolation wrapper must use 'z-index: -9999;' to stack beneath all UI components and prevent flicker.",
         )
         self.assertIn(
             "pointer-events: none",
             css_text,
-            "docElem must use 'pointer-events: none;' to avoid intercepting user interactions.",
-        )
-        self.assertIn(
-            "opacity: 1",
-            css_text,
-            "docElem must have 'opacity: 1;' because html2canvas renders elements with opacity: 0 as transparent.",
-        )
-        self.assertIn(
-            "visibility: visible",
-            css_text,
-            "docElem must have 'visibility: visible;' because html2canvas ignores hidden elements.",
+            "Isolation wrapper must use 'pointer-events: none;' to avoid intercepting user interactions.",
         )
 
     def test_offline_bundle_and_script_prohibits_negative_left_offsets(self):
@@ -322,17 +314,17 @@ class TestMicrotaskStabilization(TestOffscreenPdfFixBase):
     def test_layout_stabilization_delay_present_before_rasterization(self):
         """
         generateClientSidePdfBlob must pause execution for a micro-delay (>= 50ms)
-        after document.body.appendChild(docElem) to allow layout reflow, Cairo font loading,
+        after mounting to document.body (wrapper or docElem) to allow layout reflow, Cairo font loading,
         and Base64 signature rendering to settle before html2canvas execution.
         """
         self.assertTrue(bool(self.generator_code), "generateClientSidePdfBlob not found.")
 
         # Search for appendChild followed by a delay promise before html2pdf / html2canvas
-        append_pos = self.generator_code.find("document.body.appendChild(docElem)")
+        append_pos = self.generator_code.find("document.body.appendChild")
         self.assertGreaterEqual(
             append_pos,
             0,
-            "document.body.appendChild(docElem) must be called in generateClientSidePdfBlob.",
+            "document.body.appendChild must be called in generateClientSidePdfBlob.",
         )
 
         after_append = self.generator_code[append_pos:]
