@@ -722,6 +722,18 @@ def build_offline_script(questions_data, permits_data, zones_data, workers_data)
         if (u === "/api/assessments/export-pdf" && method === "POST") {{
             const body = JSON.parse(opts.body || "{{}}");
             const evalData = window.__LAST_OFFLINE_EVAL__ || evaluateOfflineAssessment(body);
+            // If called from WhatsApp PDF file sharing pipeline, return 503 so getReportPdfBlob cleanly generates client-side PDF without triggering print
+            const isShare = opts.headers && (opts.headers["X-Purpose"] === "share" || opts.headers["x-purpose"] === "share");
+            if (isShare) {{
+                return {{
+                    ok: false,
+                    status: 503,
+                    statusText: "Offline client generation",
+                    json: async () => ({{ error: "offline_client_generation" }}),
+                    text: async () => "offline_client_generation",
+                    blob: async () => new Blob([], {{ type: "application/json" }})
+                }};
+            }}
             renderPrintableReport(evalData, body);
             return makeJsonResponse({{ ok: true }});
         }}

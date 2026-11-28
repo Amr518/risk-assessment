@@ -198,5 +198,75 @@ class TestWhatsAppOfflineBuilderContract(unittest.TestCase):
             )
 
 
+class TestWhatsAppSecurityContracts(unittest.TestCase):
+    """
+    Stage 4 Security Audit: Automated regression verification for WhatsApp sharing controls:
+    1. URL encoding & query parameter injection sanitization.
+    2. Protocol handler safety & open redirect prevention.
+    3. Web Share API error resilience & payload validation.
+    4. Offline standalone build security parity.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.project_root = Path(__file__).resolve().parent.parent.parent
+        cls.frontend_path = cls.project_root / "frontend" / "index.html"
+        cls.offline_path = cls.project_root / "offline" / "PRJ-29-offline.html"
+        cls.frontend_content = cls.frontend_path.read_text(encoding="utf-8")
+        cls.offline_content = cls.offline_path.read_text(encoding="utf-8") if cls.offline_path.exists() else ""
+
+    def test_security_url_encoding_sanitization(self):
+        """Verify encodeURIComponent is strictly used to sanitize payload before query string insertion."""
+        # Check in frontend/index.html
+        pattern = re.compile(
+            r"const\s+encoded\s*=\s*encodeURIComponent\(\s*text\s*\);\s*"
+            r"const\s+primaryUrl\s*=\s*`https://api\.whatsapp\.com/send\?text=\$\{encoded\}`;\s*"
+            r"const\s+fallbackUrl\s*=\s*`https://wa\.me/\?text=\$\{encoded\}`;"
+        )
+        self.assertIsNotNone(
+            pattern.search(self.frontend_content),
+            "openWhatsAppDirect must sanitize text via encodeURIComponent before constructing target URLs.",
+        )
+
+    def test_security_protocol_handler_and_open_redirect_safety(self):
+        """Verify target endpoints are strictly hardcoded to HTTPS WhatsApp domains without open redirect or custom URI handlers."""
+        # 1. No custom whatsapp:// protocol which could trigger OS-level schema handlers unsafely
+        self.assertNotIn(
+            "whatsapp://",
+            self.frontend_content,
+            "Custom protocol 'whatsapp://' is forbidden; standard HTTPS endpoints must be used.",
+        )
+
+        # 2. Hardcoded HTTPS endpoints
+        self.assertIn("https://api.whatsapp.com/send?text=", self.frontend_content)
+        self.assertIn("https://wa.me/?text=", self.frontend_content)
+
+        # 3. Ensure window.open and window.location only use validated constants
+        win_open_match = re.search(r"window\.open\(([^,)]+)", self.frontend_content)
+        self.assertIsNotNone(win_open_match)
+        self.assertIn("primaryUrl", win_open_match.group(1))
+
+        loc_href_match = re.search(r"window\.location\.href\s*=\s*([^;]+);", self.frontend_content)
+        self.assertIsNotNone(loc_href_match)
+        self.assertIn("fallbackUrl", loc_href_match.group(1))
+
+    def test_security_web_share_api_resilience_and_payload(self):
+        """Verify Web Share API payload uses static HTTPS URL and catches AbortError gracefully."""
+        # 1. Hardcoded HTTPS domain in share payload
+        self.assertIn("url: 'https://amr518.github.io/risk-assessment/'", self.frontend_content)
+
+        # 2. Handles AbortError specifically without triggering unintended fallback
+        self.assertIn("if (err.name !== 'AbortError')", self.frontend_content)
+
+    def test_security_offline_bundle_parity(self):
+        """Verify offline standalone bundle contains identical security controls."""
+        self.assertTrue(bool(self.offline_content), "offline/PRJ-29-offline.html must exist")
+        self.assertIn("encodeURIComponent(text)", self.offline_content)
+        self.assertIn("https://api.whatsapp.com/send?text=", self.offline_content)
+        self.assertIn("https://wa.me/?text=", self.offline_content)
+        self.assertNotIn("whatsapp://", self.offline_content)
+
+
 if __name__ == "__main__":
     unittest.main()
+
