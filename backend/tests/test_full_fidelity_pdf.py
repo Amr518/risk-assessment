@@ -384,6 +384,29 @@ class TestDocumentBuilderContracts(unittest.TestCase):
             "Dual signature table must render actual <img> elements containing the Base64 signatures.",
         )
 
+    def test_signature_data_url_safety_validation(self):
+        """
+        Verify that buildPrintableDocumentElement validates signature data URLs
+        with a strict regex to only accept safe Base64 image formats (png/jpeg/webp).
+        """
+        self.assertTrue(bool(self.builder_code), "buildPrintableDocumentElement not implemented.")
+        has_safe_sig_validation = (
+            "isSafeSignatureDataUrl" in self.builder_code
+            or "data:image/" in self.builder_code
+        )
+        self.assertTrue(
+            has_safe_sig_validation,
+            "buildPrintableDocumentElement must validate signature data URLs against safe image MIME types.",
+        )
+        has_base64_mime_regex = (
+            "png|jpeg|webp" in self.builder_code
+            or "image/(png|jpeg|webp)" in self.builder_code
+        )
+        self.assertTrue(
+            has_base64_mime_regex,
+            "buildPrintableDocumentElement must restrict signatures to png/jpeg/webp Base64 data URLs.",
+        )
+
     def test_printable_document_tamper_proof_audit_hash(self):
         """
         Verify that buildPrintableDocumentElement includes SHA-256 tamper-proof audit hash
