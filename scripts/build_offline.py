@@ -4,6 +4,7 @@ Builds a 100% standalone, offline-capable HTML file (offline/PRJ-29-offline.html
 for iPad / mobile field usage without any backend server or network connection.
 """
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_HTML = ROOT / "frontend" / "index.html"
 QUESTIONS_JSON = ROOT / "data" / "questions.json"
 PERMITS_JSON = ROOT / "data" / "permits.json"
+VENDOR_BUNDLE = ROOT / "frontend" / "vendor" / "html2pdf.bundle.min.js"
 OUT_FILE = ROOT / "offline" / "PRJ-29-offline.html"
 
 
@@ -815,8 +817,20 @@ def main():
             a.remove();
             window.URL.revokeObjectURL(url);"""
 
-    if old_download in out_html:
-        out_html = out_html.replace(old_download, new_download, 1)
+    # Inline vendor bundle html2pdf.bundle.min.js into offline build
+    if VENDOR_BUNDLE.exists():
+        vendor_code = VENDOR_BUNDLE.read_text(encoding="utf-8")
+        inlined_vendor_tag = f"<script>\n/* Inlined html2pdf.bundle.min.js */\n{vendor_code}\n</script>"
+        out_html = re.sub(
+            r'<script\s+[^>]*src=["\']vendor/html2pdf\.bundle\.min\.js["\'][^>]*>\s*</script>',
+            lambda _: inlined_vendor_tag,
+            out_html,
+        )
+        out_html = re.sub(
+            r'<script\s+id=["\']html2pdf-fallback["\']>[\s\S]*?<\/script>',
+            '',
+            out_html,
+        )
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUT_FILE.write_text(out_html, encoding="utf-8")
