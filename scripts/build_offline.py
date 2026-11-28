@@ -596,52 +596,57 @@ def build_offline_script(questions_data, permits_data, zones_data, workers_data)
         const cSig = renderSig(payload.contractor_signature);
         const clSig = renderSig(payload.client_signature);
 
-        const permitsHtml = (evalData.permits_required || []).map(p => `
+        const permitsHtml = (evalData.permits_required || []).map(p => {{
+            const cleanPermitName = (p.permit_name || p.permit_code || '-').replace(/\\([A-Za-z\\s&]+\\)/g, '').trim();
+            return `
             <tr>
-                <td>${{esc(p.permit_id)}}</td>
-                <td>${{esc(p.permit_name)}}</td>
+                <td><span dir="ltr" style="display:inline-block; font-family:monospace;">${{esc(p.permit_id)}}</span></td>
+                <td>${{esc(cleanPermitName)}}</td>
                 <td>${{esc(p.status)}}</td>
                 <td>${{esc(p.conditions)}}</td>
             </tr>
-        `).join("");
+        `;
+        }}).join("");
 
         const actionsHtml = (evalData.action_items || []).length === 0
             ? "<p style='margin:6px 0;font-size:12px;'>كافة اشتراطات السلامة مستوفاة.</p>"
             : `<table><thead><tr><th>البند</th><th>الخطر</th><th>الإجراء المطلوب</th><th>الدرجة</th></tr></thead><tbody>
-                ${{evalData.action_items.map(a => `<tr><td>${{esc(a.question_text)}}</td><td>${{esc(a.hazard_desc)}}</td><td>${{esc(a.action)}}</td><td>${{esc(a.risk_score)}}/25</td></tr>`).join("")}}
+                ${{evalData.action_items.map(a => `<tr><td>${{esc(a.question_text)}}</td><td>${{esc(a.hazard_desc)}}</td><td>${{esc(a.action)}}</td><td>${{esc(a.risk_score)}} من 25</td></tr>`).join("")}}
               </tbody></table>`;
 
         const inspectedHtml = (evalData.all_inspected_items || []).length === 0
             ? "<p style='margin:6px 0;font-size:12px;'>لا توجد بنود مفحوصة.</p>"
-            : `<table><thead><tr><th>م</th><th>المحور</th><th>بند الفحص</th><th>نتيجة الفحص</th><th>الدرجة</th><th>الإجراء</th></tr></thead><tbody>
+            : `<table><thead><tr><th>م</th><th>المحور</th><th>بند الفحص</th><th>نتيجة الفحص</th><th>الدرجة (من 25)</th><th>الإجراء</th></tr></thead><tbody>
                 ${{evalData.all_inspected_items.map((it, idx) => `<tr><td style="text-align:center;">${{idx + 1}}</td><td>${{esc(it.module_name || "-")}}</td><td>${{esc(it.question_text || "-")}}</td><td style="text-align:center;">${{esc(it.status_label || (it.status === "safe" ? "مستوفٍ وآمن ✅" : (it.status === "hazard" ? "يوجد خطر ⚠️" : "لا ينطبق ⚪")))}}</td><td style="text-align:center;">${{esc(it.actual_score !== undefined ? it.actual_score : (it.status === "safe" ? 0 : (it.risk_score || 0)))}}</td><td>${{esc(it.action || (it.status === "safe" ? "مستوفٍ" : (it.status === "na" ? "غير مطلوب" : "-")))}}</td></tr>`).join("")}}
               </tbody></table>`;
 
         container.innerHTML = `
-            <div style="border-bottom: 2px solid #0f2942; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-size: 17px; font-weight: 800; color: #0f2942;">AEC Cooling</div>
-                    <div style="font-size: 11px; color: #475569;">إدارة السلامة والصحة المهنية (HSE)</div>
-                </div>
-                <div style="text-align: left;">
-                    <div style="font-size: 15px; font-weight: 800; color: #0f2942;">تقرير تقييم المخاطر وتصاريح العمل</div>
-                    <div style="font-size: 11px; color: #475569;">Risk Assessment &amp; Permit to Work (JSA / PTW)</div>
-                </div>
-            </div>
+            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border-bottom: 2px solid #0f2942; padding-bottom: 8px; margin-bottom: 12px;">
+                <tr>
+                    <td style="width: 58%; text-align: right;">
+                        <div style="font-size: 15px; font-weight: 800; color: #0f2942;">تقرير تقييم المخاطر الميداني وتصاريح العمل</div>
+                        <div style="font-size: 10px; color: #475569;">إدارة السلامة والصحة المهنية (HSE Management)</div>
+                    </td>
+                    <td style="width: 42%; text-align: left;">
+                        <div style="font-size: 17px; font-weight: 800; color: #0f4c81;">AEC Cooling</div>
+                        <div style="font-size: 9.5px; color: #64748b;">أنظمة السلامة والتبريد الصناعي</div>
+                    </td>
+                </tr>
+            </table>
             <p style="font-size:11px;color:#475569;margin:0 0 10px 0;">التاريخ: ${{esc(evalData.date_str)}} | رقم المرجع: ${{esc(evalData.sha256_stamp)}}</p>
             <table>
                 <tr><th>الشركة المنفذة</th><td>${{esc(evalData.contractor_name)}}</td><th>الموقع / المنطقة</th><td>${{esc(evalData.site_name)}} (${{esc(evalData.zone_code)}})</td></tr>
                 <tr><th>المفتش</th><td>${{esc(evalData.inspector_name)}}</td><th>العميل</th><td>${{esc(evalData.client_company_name)}} — ${{esc(evalData.client_rep_name)}}</td></tr>
-                <tr><th>درجة الامتثال</th><td>%${{esc(evalData.compliance_score)}}</td><th>أعلى خطر / الحالة</th><td>${{esc(evalData.max_single_risk)}}/25 — ${{esc(evalData.acceptance_status)}}</td></tr>
+                <tr><th>درجة الامتثال</th><td>%${{esc(evalData.compliance_score)}}</td><th>أعلى خطر / الحالة</th><td>${{esc(evalData.max_single_risk)}} من 25 — ${{esc(evalData.acceptance_status)}}</td></tr>
             </table>
-            <h3>التصاريح المطلوبة</h3>
+            <h3>تصاريح العمل المرتبطة بالمهمة الميدانية</h3>
             <table><thead><tr><th>رقم التصريح</th><th>النوع</th><th>الحالة</th><th>الاشتراطات</th></tr></thead><tbody>${{permitsHtml}}</tbody></table>
-            <h3>المخاطر والإجراءات التصحيحية</h3>
+            <h3>الإجراءات التصحيحية الفورية المطلوبة</h3>
             ${{actionsHtml}}
             <h3>سجل التفتيش الميداني الشامل لكافة بنود واشتراطات السلامة</h3>
             ${{inspectedHtml}}
             <table style="margin-top:16px;">
-                <tr><th style="width:50%;">توقيع المقاول (${{esc(evalData.contractor_name)}})</th><th style="width:50%;">توقيع العميل (${{esc(evalData.client_rep_name)}})</th></tr>
+                <tr><th style="width:50%;">اعتماد وتوقيع المقاول المنفذ</th><th style="width:50%;">اعتماد وتوقيع ممثل العميل وإدارة السلامة</th></tr>
                 <tr><td style="text-align:center;">${{cSig}}</td><td style="text-align:center;">${{clSig}}</td></tr>
             </table>
         `;
